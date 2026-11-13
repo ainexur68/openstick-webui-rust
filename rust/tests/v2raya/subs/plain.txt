@@ -1,0 +1,3 @@
+vless://a63d73a6-e8a4-4441-a00f-a0f7c888383a@a.example.com:443?security=tls#a
+trojan://pw@b.example.com:443#b
+bogus://x

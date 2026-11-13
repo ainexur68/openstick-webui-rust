@@ -1,0 +1,30 @@
+
+port: 7890
+proxies:
+  - {name: "ss1", type: ss, server: 1.2.3.4, port: 8388, cipher: aes-128-gcm, password: pw}
+  - name: vm
+    type: vmess
+    server: v.example.com
+    port: 443
+    uuid: a63d73a6-e8a4-4441-a00f-a0f7c888383a
+    alterId: 0
+    cipher: auto
+    tls: true
+    servername: v.example.com
+    network: ws
+    ws-opts:
+      path: /p
+      headers: {Host: v.example.com}
+  - name: vl
+    type: vless
+    server: r.example.com
+    port: 443
+    uuid: a63d73a6-e8a4-4441-a00f-a0f7c888383a
+    tls: true
+    flow: xtls-rprx-vision
+    servername: www.microsoft.com
+    client-fingerprint: chrome
+    reality-opts: {public-key: OKkXfBLUF3pTE8Aa1T9iQkQ8Ib5uK0CKa6s0gJ7bV3Y, short-id: ab12}
+  - {name: hy, type: hysteria2, server: h.example.com, port: 443, password: pw, sni: h.example.com}
+  - {name: tu, type: tuic, server: t.example.com, port: 443, uuid: a63d73a6-e8a4-4441-a00f-a0f7c888383a, password: pw}
+  - {name: old, type: ssr, server: 1.2.3.4, port: 1}

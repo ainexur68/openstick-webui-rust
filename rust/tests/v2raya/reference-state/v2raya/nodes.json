@@ -1,0 +1,510 @@
+{
+ "nodes": [
+  {
+   "id": "e0259c1c1e5a",
+   "name": "tokyo",
+   "protocol": "vmess",
+   "server": "v.example.com",
+   "port": 443,
+   "transport": "ws",
+   "security": "tls",
+   "outbound": {
+    "protocol": "vmess",
+    "settings": {
+     "vnext": [
+      {
+       "address": "v.example.com",
+       "port": 443,
+       "users": [
+        {
+         "id": "a63d73a6-e8a4-4441-a00f-a0f7c888383a",
+         "security": "auto"
+        }
+       ]
+      }
+     ]
+    },
+    "streamSettings": {
+     "network": "ws",
+     "security": "tls",
+     "tlsSettings": {
+      "alpn": [
+       "h2",
+       "http/1.1"
+      ],
+      "fingerprint": "unsafe",
+      "serverName": "v.example.com"
+     },
+     "wsSettings": {
+      "headers": {
+       "Host": "cdn.example.com"
+      },
+      "path": "/ray"
+     }
+    }
+   },
+   "browserFingerprint": false,
+   "nativeTLS": true,
+   "latency": 0
+  },
+  {
+   "id": "ab7b39a89eee",
+   "name": "grpc",
+   "protocol": "vmess",
+   "server": "v.example.com",
+   "port": 443,
+   "transport": "grpc",
+   "security": "tls",
+   "outbound": {
+    "protocol": "vmess",
+    "settings": {
+     "vnext": [
+      {
+       "address": "v.example.com",
+       "port": 443,
+       "users": [
+        {
+         "id": "a63d73a6-e8a4-4441-a00f-a0f7c888383a",
+         "security": "auto"
+        }
+       ]
+      }
+     ]
+    },
+    "streamSettings": {
+     "grpcSettings": {
+      "multiMode": true,
+      "serviceName": "svc"
+     },
+     "network": "grpc",
+     "security": "tls",
+     "tlsSettings": {
+      "fingerprint": "chrome"
+     }
+    }
+   },
+   "browserFingerprint": true,
+   "nativeTLS": false,
+   "latency": 42
+  },
+  {
+   "id": "f8335376a9bf",
+   "name": "kcp",
+   "protocol": "vmess",
+   "server": "1.2.3.4",
+   "port": 8443,
+   "transport": "kcp",
+   "security": "none",
+   "outbound": {
+    "protocol": "vmess",
+    "settings": {
+     "vnext": [
+      {
+       "address": "1.2.3.4",
+       "port": 8443,
+       "users": [
+        {
+         "id": "a63d73a6-e8a4-4441-a00f-a0f7c888383a",
+         "security": "auto"
+        }
+       ]
+      }
+     ]
+    },
+    "streamSettings": {
+     "kcpSettings": {
+      "header": {
+       "type": "wechat-video"
+      },
+      "seed": "seedy"
+     },
+     "network": "kcp",
+     "security": "none"
+    }
+   },
+   "browserFingerprint": false,
+   "nativeTLS": false,
+   "latency": -1
+  },
+  {
+   "id": "7fa2a973de62",
+   "name": "quic",
+   "protocol": "vmess",
+   "server": "1.2.3.4",
+   "port": 8443,
+   "transport": "quic",
+   "security": "none",
+   "sub": "aaaa1111",
+   "outbound": {
+    "protocol": "vmess",
+    "settings": {
+     "vnext": [
+      {
+       "address": "1.2.3.4",
+       "port": 8443,
+       "users": [
+        {
+         "id": "a63d73a6-e8a4-4441-a00f-a0f7c888383a",
+         "security": "auto"
+        }
+       ]
+      }
+     ]
+    },
+    "streamSettings": {
+     "network": "quic",
+     "security": "none"
+    }
+   },
+   "browserFingerprint": false,
+   "nativeTLS": false,
+   "unsupported": "QUIC transport is not supported by v2raya_core (Xray 26 removed it)",
+   "latency": 0,
+   "edited": true
+  },
+  {
+   "id": "0e92bb6b31bc",
+   "name": "frag name",
+   "protocol": "vmess",
+   "server": "1.2.3.4",
+   "port": 8443,
+   "transport": "tcp+http",
+   "security": "none",
+   "outbound": {
+    "protocol": "vmess",
+    "settings": {
+     "vnext": [
+      {
+       "address": "1.2.3.4",
+       "port": 8443,
+       "users": [
+        {
+         "id": "a63d73a6-e8a4-4441-a00f-a0f7c888383a",
+         "security": "auto"
+        }
+       ]
+      }
+     ]
+    },
+    "streamSettings": {
+     "network": "tcp",
+     "security": "none",
+     "tcpSettings": {
+      "header": {
+       "request": {
+        "headers": {
+         "Host": [
+          "a.com",
+          "b.com"
+         ]
+        },
+        "path": [
+         "/x",
+         "/y"
+        ]
+       },
+       "type": "http"
+      }
+     }
+    }
+   },
+   "browserFingerprint": false,
+   "nativeTLS": false,
+   "latency": 0
+  },
+  {
+   "id": "51b9321eb714",
+   "name": "aead",
+   "protocol": "vmess",
+   "server": "h.example.com",
+   "port": 8443,
+   "transport": "grpc",
+   "security": "tls",
+   "outbound": {
+    "protocol": "vmess",
+    "settings": {
+     "vnext": [
+      {
+       "address": "h.example.com",
+       "port": 8443,
+       "users": [
+        {
+         "id": "a63d73a6-e8a4-4441-a00f-a0f7c888383a",
+         "security": "chacha20-poly1305"
+        }
+       ]
+      }
+     ]
+    },
+    "streamSettings": {
+     "grpcSettings": {
+      "serviceName": "gs"
+     },
+     "network": "grpc",
+     "security": "tls",
+     "tlsSettings": {
+      "fingerprint": "chrome",
+      "serverName": "h.example.com"
+     }
+    }
+   },
+   "browserFingerprint": true,
+   "nativeTLS": false,
+   "latency": 0
+  },
+  {
+   "id": "6d3297967e0d",
+   "name": "vmess h.example.com:8443",
+   "protocol": "vmess",
+   "server": "h.example.com",
+   "port": 8443,
+   "transport": "ws",
+   "security": "none",
+   "outbound": {
+    "protocol": "vmess",
+    "settings": {
+     "vnext": [
+      {
+       "address": "h.example.com",
+       "port": 8443,
+       "users": [
+        {
+         "id": "a63d73a6-e8a4-4441-a00f-a0f7c888383a",
+         "security": "aes-128-gcm"
+        }
+       ]
+      }
+     ]
+    },
+    "streamSettings": {
+     "network": "ws",
+     "security": "none",
+     "wsSettings": {
+      "headers": {
+       "Host": "h.example.com"
+      },
+      "path": "/p"
+     }
+    }
+   },
+   "browserFingerprint": false,
+   "nativeTLS": false,
+   "latency": 0
+  },
+  {
+   "id": "0ef08512738d",
+   "name": "vmess 2001:db8::1:8443",
+   "protocol": "vmess",
+   "server": "2001:db8::1",
+   "port": 8443,
+   "transport": "tcp",
+   "security": "none",
+   "outbound": {
+    "protocol": "vmess",
+    "settings": {
+     "vnext": [
+      {
+       "address": "2001:db8::1",
+       "port": 8443,
+       "users": [
+        {
+         "id": "a63d73a6-e8a4-4441-a00f-a0f7c888383a",
+         "security": "auto"
+        }
+       ]
+      }
+     ]
+    },
+    "streamSettings": {
+     "network": "tcp",
+     "security": "none"
+    }
+   },
+   "browserFingerprint": false,
+   "nativeTLS": false,
+   "latency": 0
+  },
+  {
+   "id": "a4424d1f8e1d",
+   "name": "vmess h.example.com:8443",
+   "protocol": "vmess",
+   "server": "h.example.com",
+   "port": 8443,
+   "transport": "h2",
+   "security": "none",
+   "outbound": {
+    "protocol": "vmess",
+    "settings": {
+     "vnext": [
+      {
+       "address": "h.example.com",
+       "port": 8443,
+       "users": [
+        {
+         "id": "a63d73a6-e8a4-4441-a00f-a0f7c888383a",
+         "security": "auto"
+        }
+       ]
+      }
+     ]
+    },
+    "streamSettings": {
+     "network": "h2",
+     "security": "none"
+    }
+   },
+   "browserFingerprint": false,
+   "nativeTLS": false,
+   "unsupported": "HTTP/2 transport (h2) is not supported by v2raya_core (Xray 26 removed it, use grpc, ws or xhttp)",
+   "latency": 0
+  },
+  {
+   "id": "a0f40c4cecb5",
+   "name": "reality",
+   "protocol": "vless",
+   "server": "r.example.com",
+   "port": 443,
+   "transport": "tcp",
+   "security": "reality",
+   "outbound": {
+    "protocol": "vless",
+    "settings": {
+     "vnext": [
+      {
+       "address": "r.example.com",
+       "port": 443,
+       "users": [
+        {
+         "encryption": "none",
+         "flow": "xtls-rprx-vision",
+         "id": "a63d73a6-e8a4-4441-a00f-a0f7c888383a"
+        }
+       ]
+      }
+     ]
+    },
+    "streamSettings": {
+     "network": "tcp",
+     "realitySettings": {
+      "fingerprint": "firefox",
+      "mldsa65Verify": "abc",
+      "publicKey": "OKkXfBLUF3pTE8Aa1T9iQkQ8Ib5uK0CKa6s0gJ7bV3Y",
+      "serverName": "www.microsoft.com",
+      "shortId": "ab12",
+      "spiderX": "/"
+     },
+     "security": "reality"
+    }
+   },
+   "browserFingerprint": true,
+   "nativeTLS": false,
+   "latency": 0
+  },
+  {
+   "id": "3d5b81ab0127",
+   "name": "vless r.example.com:443",
+   "protocol": "vless",
+   "server": "r.example.com",
+   "port": 443,
+   "transport": "tcp",
+   "security": "reality",
+   "outbound": {
+    "protocol": "vless",
+    "settings": {
+     "vnext": [
+      {
+       "address": "r.example.com",
+       "port": 443,
+       "users": [
+        {
+         "encryption": "none",
+         "id": "a63d73a6-e8a4-4441-a00f-a0f7c888383a"
+        }
+       ]
+      }
+     ]
+    },
+    "streamSettings": {
+     "network": "tcp",
+     "realitySettings": {
+      "fingerprint": "chrome",
+      "publicKey": "",
+      "serverName": "a.com",
+      "shortId": "",
+      "spiderX": ""
+     },
+     "security": "reality"
+    }
+   },
+   "browserFingerprint": true,
+   "nativeTLS": false,
+   "unsupported": "REALITY link has no public key (pbk)",
+   "latency": 0
+  },
+  {
+   "id": "98e5c301f8a4",
+   "name": "x",
+   "protocol": "vless",
+   "server": "r.example.com",
+   "port": 443,
+   "transport": "ws",
+   "security": "tls",
+   "outbound": {
+    "protocol": "vless",
+    "settings": {
+     "vnext": [
+      {
+       "address": "r.example.com",
+       "port": 443,
+       "users": [
+        {
+         "encryption": "none",
+         "flow": "xtls-rprx-vision",
+         "id": "a63d73a6-e8a4-4441-a00f-a0f7c888383a"
+        }
+       ]
+      }
+     ]
+    },
+    "streamSettings": {
+     "network": "ws",
+     "security": "tls",
+     "tlsSettings": {
+      "fingerprint": "unsafe"
+     },
+     "wsSettings": {
+      "path": "/"
+     }
+    }
+   },
+   "browserFingerprint": false,
+   "nativeTLS": false,
+   "unsupported": "flow xtls-rprx-vision needs the tcp transport with TLS or REALITY",
+   "latency": 0
+  }
+ ],
+ "subs": [
+  {
+   "id": "aaaa1111",
+   "name": "Main \u003cone\u003e \u0026 co",
+   "url": "https://x.example.com/sub?a=1\u0026b=2",
+   "updated": "2026-01-02T03:04:05.123Z",
+   "count": 7
+  },
+  {
+   "id": "bbbb2222",
+   "name": "Never",
+   "url": "http://y.example.com/s",
+   "updated": "0001-01-01T00:00:00Z",
+   "count": 0,
+   "error": "boom \"quoted\" \u2028"
+  },
+  {
+   "id": "cccc3333",
+   "name": "Offset",
+   "url": "http://z.example.com/s",
+   "updated": "2026-03-04T05:06:07+05:30",
+   "count": 1
+  }
+ ]
+}

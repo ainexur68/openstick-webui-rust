@@ -1,0 +1,10 @@
+
+base: &base
+  server: m.example.com
+  port: 443
+proxies:
+  - <<: *base
+    name: merged
+    type: trojan
+    password: pw
+  - !!map {name: tagged, type: trojan, server: z.example.com, port: 1, password: q}

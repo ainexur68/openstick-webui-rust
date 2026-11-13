@@ -1,0 +1,106 @@
+
+proxies:
+  - name: "trojan <1> & co"
+    type: trojan
+    server: t.example.com
+    port: 443
+    password: "p&w<>"
+    sni: t.example.com
+    skip-cert-verify: true
+    network: grpc
+    grpc-opts: {grpc-service-name: gs}
+    alpn: [h2, http/1.1]
+  - name: trojan-pin
+    type: trojan
+    server: t.example.com
+    port: 444
+    password: x
+    tls: false
+  - name: ss-plugin
+    type: ss
+    server: 1.2.3.4
+    port: 443
+    cipher: CHACHA20-POLY1305
+    password: 12345
+    plugin: v2ray-plugin
+    plugin-opts: {mode: websocket, tls: true, host: cdn.example.com, path: /ws}
+  - name: ss-obfs
+    type: ss
+    server: 1.2.3.4
+    port: 443
+    cipher: aes-256-gcm
+    password: pw
+    plugin: obfs
+  - name: ss-rc4
+    type: ss
+    server: 1.2.3.4
+    port: 443
+    cipher: rc4-md5
+    password: pw
+  - name: socks
+    type: socks5
+    server: 1.2.3.4
+    port: 1080
+    username: u
+    password: p
+  - name: httpn
+    type: http
+    server: 1.2.3.4
+    port: 8080
+    tls: true
+    sni: h.example.com
+  - name: h2node
+    type: vmess
+    server: v.example.com
+    port: 443
+    uuid: a63d73a6-e8a4-4441-a00f-a0f7c888383a
+    network: h2
+    tls: true
+  - name: httpopts
+    type: vmess
+    server: v.example.com
+    port: 80
+    uuid: a63d73a6-e8a4-4441-a00f-a0f7c888383a
+    network: http
+    http-opts: {path: ["/a", "/b"], headers: {Host: ["x.com", "y.com"]}}
+  - name: wgn
+    type: wireguard
+    server: w.example.com
+    port: 51820
+    private-key: abc=
+    public-key: def=
+    ip: 10.0.0.9
+    mtu: 1400
+    reserved: [1, 2, 3]
+  - name: anyn
+    type: anytls
+    server: a.example.com
+    port: 443
+    password: pw
+    sni: a.example.com
+  - name: jui
+    type: juicity
+    server: j.example.com
+    port: 443
+    uuid: a63d73a6-e8a4-4441-a00f-a0f7c888383a
+    password: pw
+  - name: floaty
+    type: trojan
+    server: t.example.com
+    port: 443.0
+    password: x
+    weight: 1.5
+    whole: 2.0
+    big: 12345678901
+  - {name: noserver, type: ss, port: 1}
+  - {name: weird, type: mystery, server: 1.2.3.4, port: 1}
+  - {type: ss, server: 1.2.3.4, cipher: aes-128-gcm, password: x}
+  - name: 99
+    type: socks
+    server: 1.2.3.4
+    port: "1081"
+  - name: 日本
+    type: trojan
+    server: t.example.com
+    port: 443
+    password: y

@@ -1,0 +1,28 @@
+[Unit]
+Description=OpenConnect VPN client (%i)
+Documentation=file:/usr/local/share/openstick-webui/README.md
+After=network.target NetworkManager.service
+StartLimitIntervalSec=3600
+StartLimitBurst=5
+# Started on demand from the console. Enabled only when autostart is requested.
+
+[Service]
+Type=simple
+User=root
+Environment=OC_PROFILE=%i
+EnvironmentFile=/etc/openstick/openconnect/%i.env
+ExecStartPre=/usr/local/lib/openstick-openconnect/vpnc-wrapper preflight
+ExecStart=/usr/sbin/openconnect --config=/etc/openstick/openconnect/%i.conf --non-inter --passwd-on-stdin --interface=ocvpn0 --script=/usr/local/lib/openstick-openconnect/vpnc-wrapper
+ExecStopPost=/usr/local/lib/openstick-openconnect/vpnc-wrapper stop
+StandardInput=file:/etc/openstick/openconnect/%i.passwd
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=openstick-openconnect
+UMask=0077
+Restart=on-failure
+RestartSec=30
+KillMode=mixed
+TimeoutStopSec=15
+
+[Install]
+WantedBy=multi-user.target

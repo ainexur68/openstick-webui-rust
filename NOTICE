@@ -1,0 +1,13 @@
+openstick-webui-rust
+
+This project began as a fork of ChokunPlayZ/openstick-webui
+(https://github.com/ChokunPlayZ/openstick-webui) by Chokun Rojanaporn.
+
+Parts of the frontend in frontend/ are still that author's original code,
+and the Rust backend in rust/ reproduces the API and behaviour of that
+project's original Go service. When this repository was published the
+upstream project had no license, so those parts remain the copyright of
+their author and are not covered by the MIT License in LICENSE.
+
+The MIT License in LICENSE applies only to changes and additions made in
+this repository.

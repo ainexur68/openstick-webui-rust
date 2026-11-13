@@ -1,0 +1,34 @@
+[
+ {
+  "lan": [
+   "usb0",
+   "wlan0"
+  ],
+  "own": true,
+  "cgroup": "system.slice/openstick-v2raya.service"
+ },
+ {
+  "lan": [
+   "usb0"
+  ],
+  "own": false,
+  "cgroup": ""
+ },
+ {
+  "lan": [],
+  "own": true,
+  "cgroup": ""
+ },
+ {
+  "lan": [],
+  "own": false,
+  "cgroup": ""
+ },
+ {
+  "lan": [
+   "a\"b"
+  ],
+  "own": true,
+  "cgroup": "x y"
+ }
+]

@@ -1,0 +1,686 @@
+[
+ {
+  "name": "fixture-vless-tls",
+  "link": "vless://a63d73a6-e8a4-4441-a00f-a0f7c888383a@vl.example.com:443?security=tls&sni=vl.example.com&type=ws&path=%2Fw&host=vl.example.com#a",
+  "settings": {
+   "mode": "global"
+  }
+ },
+ {
+  "name": "fixture-vless-fp",
+  "link": "vless://a63d73a6-e8a4-4441-a00f-a0f7c888383a@vl.example.com:443?security=tls&sni=vl.example.com&fp=chrome&flow=xtls-rprx-vision#a",
+  "settings": {
+   "mode": "global"
+  }
+ },
+ {
+  "name": "fixture-vless-real",
+  "link": "vless://a63d73a6-e8a4-4441-a00f-a0f7c888383a@1.2.3.4:443?security=reality&sni=www.microsoft.com&fp=chrome&pbk=OKkXfBLUF3pTE8Aa1T9iQkQ8Ib5uK0CKa6s0gJ7bV3Y&sid=ab12&flow=xtls-rprx-vision#a",
+  "settings": {
+   "mode": "global"
+  }
+ },
+ {
+  "name": "fixture-vless-grpc",
+  "link": "vless://a63d73a6-e8a4-4441-a00f-a0f7c888383a@1.2.3.4:443?security=tls&sni=a.com&type=grpc&serviceName=s#a",
+  "settings": {
+   "mode": "global"
+  }
+ },
+ {
+  "name": "fixture-vless-xhttp",
+  "link": "vless://a63d73a6-e8a4-4441-a00f-a0f7c888383a@1.2.3.4:443?security=tls&sni=a.com&type=xhttp&path=%2Fx#a",
+  "settings": {
+   "mode": "global"
+  }
+ },
+ {
+  "name": "fixture-vless-hu",
+  "link": "vless://a63d73a6-e8a4-4441-a00f-a0f7c888383a@1.2.3.4:443?security=tls&sni=a.com&type=httpupgrade&path=%2Fx#a",
+  "settings": {
+   "mode": "global"
+  }
+ },
+ {
+  "name": "fixture-vless-kcp",
+  "link": "vless://a63d73a6-e8a4-4441-a00f-a0f7c888383a@192.168.5.242:443?type=kcp&headerType=wechat-video&seed=abc#a",
+  "settings": {
+   "mode": "global"
+  }
+ },
+ {
+  "name": "fixture-vless-http",
+  "link": "vless://a63d73a6-e8a4-4441-a00f-a0f7c888383a@192.168.5.242:443?type=tcp&headerType=http&host=a.com#a",
+  "settings": {
+   "mode": "global"
+  }
+ },
+ {
+  "name": "fixture-vmess-ws",
+  "link": "vmess://a63d73a6-e8a4-4441-a00f-a0f7c888383a@vm.example.com:443?type=ws&path=%2Fv&security=tls&sni=vm.example.com#a",
+  "settings": {
+   "mode": "global"
+  }
+ },
+ {
+  "name": "fixture-ss2022",
+  "link": "ss://2022-blake3-chacha20-poly1305:xy%2FtPULgFvbGf%2BYA3u%2BfmetPMgEbBPq%2FGEpTWNdDYWQ%3D@1.2.3.4:8388#a",
+  "settings": {
+   "mode": "global"
+  }
+ },
+ {
+  "name": "fixture-ss-gcm",
+  "link": "ss://aes-256-gcm:pw@1.2.3.4:8388#a",
+  "settings": {
+   "mode": "global"
+  }
+ },
+ {
+  "name": "fixture-trojan",
+  "link": "trojan://pw@tr.example.com:443?sni=tr.example.com#a",
+  "settings": {
+   "mode": "global"
+  }
+ },
+ {
+  "name": "fixture-socks",
+  "link": "socks5://u:p@1.2.3.4:1080#a",
+  "settings": {
+   "mode": "global"
+  }
+ },
+ {
+  "name": "fixture-http",
+  "link": "https://u:p@proxy.example.com:8443#a",
+  "settings": {
+   "mode": "global"
+  }
+ },
+ {
+  "name": "fixture-hy2",
+  "link": "hysteria2://pw@1.2.3.4:443?sni=hy.example.com&obfs=salamander&obfs-password=o&pinSHA256=abababababababababababababababababababababababababababababababab#a",
+  "settings": {
+   "mode": "global"
+  }
+ },
+ {
+  "name": "fixture-tuic",
+  "link": "tuic://a63d73a6-e8a4-4441-a00f-a0f7c888383a:pw@1.2.3.4:443?sni=t.example.com&alpn=h3#a",
+  "settings": {
+   "mode": "global"
+  }
+ },
+ {
+  "name": "fixture-juicity",
+  "link": "juicity://a63d73a6-e8a4-4441-a00f-a0f7c888383a:pw@1.2.3.4:443?sni=j.example.com#a",
+  "settings": {
+   "mode": "global"
+  }
+ },
+ {
+  "name": "fixture-anytls",
+  "link": "anytls://pw@1.2.3.4:443?sni=a.example.com#a",
+  "settings": {
+   "mode": "global"
+  }
+ },
+ {
+  "name": "fixture-wireguard",
+  "link": "wireguard://yAnz5TF%2BlXXJte14tji3zlMNq%2Bhd2rYUIgJBgB3fBmk%3D@1.2.3.4:51820?publickey=xTIBA5rboUvnH4htodjb6e697QjLERt1NAB4mZqp8Dg%3D&address=10.0.0.2%2F32&reserved=1,2,3#a",
+  "settings": {
+   "mode": "global"
+  }
+ },
+ {
+  "name": "routing-rules",
+  "link": "trojan://pw@tr.example.com:443?sni=tr.example.com#a",
+  "settings": {
+   "mode": "rules",
+   "rules": [
+    {
+     "kind": "domain",
+     "values": "example.cn, full:a.example.com",
+     "outbound": "direct"
+    },
+    {
+     "kind": "ip",
+     "values": "8.8.8.0/24 1.1.1.1",
+     "outbound": "block"
+    }
+   ]
+  },
+  "directDNS": [
+   "9.9.9.9"
+  ]
+ },
+ {
+  "name": "routing-global-ignores-rules",
+  "link": "trojan://pw@tr.example.com:443?sni=tr.example.com#a",
+  "settings": {
+   "mode": "global",
+   "rules": [
+    {
+     "kind": "domain",
+     "values": "example.cn, full:a.example.com",
+     "outbound": "direct"
+    },
+    {
+     "kind": "ip",
+     "values": "8.8.8.0/24 1.1.1.1",
+     "outbound": "block"
+    }
+   ]
+  }
+ },
+ {
+  "name": "native-tls-default",
+  "link": "vless://a63d73a6-e8a4-4441-a00f-a0f7c888383a@vl.example.com:443?security=tls&sni=vl.example.com&type=ws&path=%2Fw&host=vl.example.com#a",
+  "settings": {
+   "mode": "global"
+  }
+ },
+ {
+  "name": "native-tls-toggle",
+  "link": "vless://a63d73a6-e8a4-4441-a00f-a0f7c888383a@vl.example.com:443?security=tls&sni=vl.example.com&fp=chrome&flow=xtls-rprx-vision#a",
+  "nativeTLS": true,
+  "settings": {
+   "mode": "global"
+  }
+ },
+ {
+  "name": "native-tls-on-reality",
+  "link": "vless://a63d73a6-e8a4-4441-a00f-a0f7c888383a@1.2.3.4:443?security=reality&sni=www.microsoft.com&fp=chrome&pbk=OKkXfBLUF3pTE8Aa1T9iQkQ8Ib5uK0CKa6s0gJ7bV3Y&sid=ab12&flow=xtls-rprx-vision#a",
+  "nativeTLS": true,
+  "settings": {
+   "mode": "global"
+  }
+ },
+ {
+  "name": "unsupported",
+  "link": "vless://a63d73a6-e8a4-4441-a00f-a0f7c888383a@a.example.com:443?type=h2&security=tls",
+  "settings": {
+   "mode": "global"
+  }
+ },
+ {
+  "name": "geo-rules",
+  "link": "vmess://a63d73a6-e8a4-4441-a00f-a0f7c888383a@vm.example.com:443?type=ws&path=%2Fv&security=tls&sni=vm.example.com#a",
+  "geo": true,
+  "settings": {
+   "mode": "rules",
+   "ownTraffic": true,
+   "rules": [
+    {
+     "kind": "ip",
+     "values": "geoip:cn,10.1.0.0/16 ::1 2001:db8::/32",
+     "outbound": "direct"
+    },
+    {
+     "kind": "domain",
+     "values": "geosite:cn *.example.com keyword:ads regexp:^a\\.b$ ext:x.dat:y ads.example.net full:x.y.z",
+     "outbound": "direct"
+    },
+    {
+     "kind": "domain",
+     "values": "example.org;example.net\nexample.io",
+     "outbound": "proxy"
+    },
+    {
+     "kind": "domain",
+     "values": "block.me",
+     "outbound": "block"
+    }
+   ]
+  },
+  "directDNS": [
+   "1.1.1.9",
+   "8.8.4.4"
+  ]
+ },
+ {
+  "name": "rules-need-geo",
+  "link": "trojan://pw@tr.example.com:443?sni=tr.example.com#a",
+  "settings": {
+   "mode": "rules",
+   "rules": [
+    {
+     "kind": "ip",
+     "values": "geoip:cn",
+     "outbound": "direct"
+    }
+   ]
+  }
+ },
+ {
+  "name": "rules-bad-domain",
+  "link": "trojan://pw@tr.example.com:443?sni=tr.example.com#a",
+  "settings": {
+   "mode": "rules",
+   "rules": [
+    {
+     "kind": "domain",
+     "values": "a\"b",
+     "outbound": "direct"
+    }
+   ]
+  }
+ },
+ {
+  "name": "rules-bad-ip",
+  "link": "trojan://pw@tr.example.com:443?sni=tr.example.com#a",
+  "settings": {
+   "mode": "rules",
+   "rules": [
+    {
+     "kind": "ip",
+     "values": "999.1.1.1",
+     "outbound": "direct"
+    }
+   ]
+  }
+ },
+ {
+  "name": "rules-bad-outbound",
+  "link": "trojan://pw@tr.example.com:443?sni=tr.example.com#a",
+  "settings": {
+   "mode": "rules",
+   "rules": [
+    {
+     "kind": "domain",
+     "values": "a.com",
+     "outbound": "elsewhere"
+    }
+   ]
+  }
+ },
+ {
+  "name": "rules-empty",
+  "link": "trojan://pw@tr.example.com:443?sni=tr.example.com#a",
+  "settings": {
+   "mode": "rules",
+   "rules": [
+    {
+     "kind": "domain",
+     "values": " ",
+     "outbound": "direct"
+    }
+   ]
+  }
+ },
+ {
+  "name": "rules-bad-kind",
+  "link": "trojan://pw@tr.example.com:443?sni=tr.example.com#a",
+  "settings": {
+   "mode": "rules",
+   "rules": [
+    {
+     "kind": "port",
+     "values": "1",
+     "outbound": "direct"
+    }
+   ]
+  }
+ },
+ {
+  "name": "rules-geosite-nogeo",
+  "link": "trojan://pw@tr.example.com:443?sni=tr.example.com#a",
+  "settings": {
+   "mode": "rules",
+   "rules": [
+    {
+     "kind": "domain",
+     "values": "geosite:cn",
+     "outbound": "direct"
+    }
+   ]
+  }
+ },
+ {
+  "name": "rules-geo-ok",
+  "link": "trojan://pw@tr.example.com:443?sni=tr.example.com#a",
+  "geo": true,
+  "settings": {
+   "mode": "rules",
+   "rules": [
+    {
+     "kind": "ip",
+     "values": "geoip:cn",
+     "outbound": "direct"
+    }
+   ]
+  }
+ },
+ {
+  "name": "ip-server",
+  "link": "ss://aes-256-gcm:pw@1.2.3.4:8388#a",
+  "settings": {
+   "mode": "rules",
+   "rules": [
+    {
+     "kind": "domain",
+     "values": "x.com",
+     "outbound": "direct"
+    }
+   ]
+  }
+ },
+ {
+  "name": "ipv6-server",
+  "link": "trojan://pw@[2001:db8::1]:443",
+  "settings": {
+   "mode": "rules",
+   "rules": [
+    {
+     "kind": "domain",
+     "values": "x.com",
+     "outbound": "direct"
+    }
+   ]
+  }
+ },
+ {
+  "name": "ip-a/b",
+  "link": "trojan://pw@tr.example.com:443?sni=tr.example.com#a",
+  "settings": {
+   "mode": "rules",
+   "rules": [
+    {
+     "kind": "ip",
+     "values": "a/b",
+     "outbound": "direct"
+    }
+   ]
+  }
+ },
+ {
+  "name": "ip-1.2.3.4/33",
+  "link": "trojan://pw@tr.example.com:443?sni=tr.example.com#a",
+  "settings": {
+   "mode": "rules",
+   "rules": [
+    {
+     "kind": "ip",
+     "values": "1.2.3.4/33",
+     "outbound": "direct"
+    }
+   ]
+  }
+ },
+ {
+  "name": "ip-1.2.3.4/033",
+  "link": "trojan://pw@tr.example.com:443?sni=tr.example.com#a",
+  "settings": {
+   "mode": "rules",
+   "rules": [
+    {
+     "kind": "ip",
+     "values": "1.2.3.4/033",
+     "outbound": "direct"
+    }
+   ]
+  }
+ },
+ {
+  "name": "ip-1.2.3.4/+5",
+  "link": "trojan://pw@tr.example.com:443?sni=tr.example.com#a",
+  "settings": {
+   "mode": "rules",
+   "rules": [
+    {
+     "kind": "ip",
+     "values": "1.2.3.4/+5",
+     "outbound": "direct"
+    }
+   ]
+  }
+ },
+ {
+  "name": "ip-::1/128",
+  "link": "trojan://pw@tr.example.com:443?sni=tr.example.com#a",
+  "settings": {
+   "mode": "rules",
+   "rules": [
+    {
+     "kind": "ip",
+     "values": "::1/128",
+     "outbound": "direct"
+    }
+   ]
+  }
+ },
+ {
+  "name": "ip-::1/129",
+  "link": "trojan://pw@tr.example.com:443?sni=tr.example.com#a",
+  "settings": {
+   "mode": "rules",
+   "rules": [
+    {
+     "kind": "ip",
+     "values": "::1/129",
+     "outbound": "direct"
+    }
+   ]
+  }
+ },
+ {
+  "name": "ip-1.2.3.4/",
+  "link": "trojan://pw@tr.example.com:443?sni=tr.example.com#a",
+  "settings": {
+   "mode": "rules",
+   "rules": [
+    {
+     "kind": "ip",
+     "values": "1.2.3.4/",
+     "outbound": "direct"
+    }
+   ]
+  }
+ },
+ {
+  "name": "ip-01.2.3.4",
+  "link": "trojan://pw@tr.example.com:443?sni=tr.example.com#a",
+  "settings": {
+   "mode": "rules",
+   "rules": [
+    {
+     "kind": "ip",
+     "values": "01.2.3.4",
+     "outbound": "direct"
+    }
+   ]
+  }
+ },
+ {
+  "name": "ip-fe80::1%eth0",
+  "link": "trojan://pw@tr.example.com:443?sni=tr.example.com#a",
+  "settings": {
+   "mode": "rules",
+   "rules": [
+    {
+     "kind": "ip",
+     "values": "fe80::1%eth0",
+     "outbound": "direct"
+    }
+   ]
+  }
+ },
+ {
+  "name": "ip-::ffff:1.2.3.4",
+  "link": "trojan://pw@tr.example.com:443?sni=tr.example.com#a",
+  "settings": {
+   "mode": "rules",
+   "rules": [
+    {
+     "kind": "ip",
+     "values": "::ffff:1.2.3.4",
+     "outbound": "direct"
+    }
+   ]
+  }
+ },
+ {
+  "name": "ip-1.2.3.4/32",
+  "link": "trojan://pw@tr.example.com:443?sni=tr.example.com#a",
+  "settings": {
+   "mode": "rules",
+   "rules": [
+    {
+     "kind": "ip",
+     "values": "1.2.3.4/32",
+     "outbound": "direct"
+    }
+   ]
+  }
+ },
+ {
+  "name": "domain-47",
+  "link": "trojan://pw@tr.example.com:443?sni=tr.example.com#a",
+  "settings": {
+   "mode": "rules",
+   "rules": [
+    {
+     "kind": "domain",
+     "values": "*.a.com",
+     "outbound": "direct"
+    }
+   ]
+  },
+  "geo": true
+ },
+ {
+  "name": "domain-48",
+  "link": "trojan://pw@tr.example.com:443?sni=tr.example.com#a",
+  "settings": {
+   "mode": "rules",
+   "rules": [
+    {
+     "kind": "domain",
+     "values": "domain:x.com",
+     "outbound": "direct"
+    }
+   ]
+  },
+  "geo": true
+ },
+ {
+  "name": "domain-49",
+  "link": "trojan://pw@tr.example.com:443?sni=tr.example.com#a",
+  "settings": {
+   "mode": "rules",
+   "rules": [
+    {
+     "kind": "domain",
+     "values": "a_b.com",
+     "outbound": "direct"
+    }
+   ]
+  },
+  "geo": true
+ },
+ {
+  "name": "domain-50",
+  "link": "trojan://pw@tr.example.com:443?sni=tr.example.com#a",
+  "settings": {
+   "mode": "rules",
+   "rules": [
+    {
+     "kind": "domain",
+     "values": "x y",
+     "outbound": "direct"
+    }
+   ]
+  },
+  "geo": true
+ },
+ {
+  "name": "domain-51",
+  "link": "trojan://pw@tr.example.com:443?sni=tr.example.com#a",
+  "settings": {
+   "mode": "rules",
+   "rules": [
+    {
+     "kind": "domain",
+     "values": "日本.com",
+     "outbound": "direct"
+    }
+   ]
+  },
+  "geo": true
+ },
+ {
+  "name": "domain-52",
+  "link": "trojan://pw@tr.example.com:443?sni=tr.example.com#a",
+  "settings": {
+   "mode": "rules",
+   "rules": [
+    {
+     "kind": "domain",
+     "values": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "outbound": "direct"
+    }
+   ]
+  },
+  "geo": true
+ },
+ {
+  "name": "domain-53",
+  "link": "trojan://pw@tr.example.com:443?sni=tr.example.com#a",
+  "settings": {
+   "mode": "rules",
+   "rules": [
+    {
+     "kind": "domain",
+     "values": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "outbound": "direct"
+    }
+   ]
+  },
+  "geo": true
+ },
+ {
+  "name": "domain-54",
+  "link": "trojan://pw@tr.example.com:443?sni=tr.example.com#a",
+  "settings": {
+   "mode": "rules",
+   "rules": [
+    {
+     "kind": "domain",
+     "values": "a\\b",
+     "outbound": "direct"
+    }
+   ]
+  },
+  "geo": true
+ },
+ {
+  "name": "domain-55",
+  "link": "trojan://pw@tr.example.com:443?sni=tr.example.com#a",
+  "settings": {
+   "mode": "rules",
+   "rules": [
+    {
+     "kind": "domain",
+     "values": "a,b;c",
+     "outbound": "direct"
+    }
+   ]
+  },
+  "geo": true
+ },
+ {
+  "name": "domain-56",
+  "link": "trojan://pw@tr.example.com:443?sni=tr.example.com#a",
+  "settings": {
+   "mode": "rules",
+   "rules": [
+    {
+     "kind": "domain",
+     "values": "~tilde",
+     "outbound": "direct"
+    }
+   ]
+  },
+  "geo": true
+ }
+]

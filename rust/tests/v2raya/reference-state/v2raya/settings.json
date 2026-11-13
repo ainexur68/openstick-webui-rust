@@ -1,0 +1,17 @@
+{
+ "active": "e0259c1c1e5a",
+ "mode": "rules",
+ "ownTraffic": true,
+ "rules": [
+  {
+   "kind": "domain",
+   "values": "a.com \u003cx\u003e",
+   "outbound": "direct"
+  },
+  {
+   "kind": "ip",
+   "values": "1.2.3.4",
+   "outbound": "block"
+  }
+ ]
+}
