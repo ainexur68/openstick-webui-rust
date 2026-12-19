@@ -15,6 +15,7 @@ import {
   X,
 } from "lucide-react";
 import { OperationScope, PageOperations, useJobs } from "./jobs";
+import { useI18n } from "./i18n";
 
 type Actions = {
   act: (
@@ -55,6 +56,7 @@ export function ActionProvider({
   onOpenJobs: () => void;
 }) {
   const { run } = useJobs();
+  const { lang, t } = useI18n();
   const [dialog, setDialog] = useState<{
     title: string;
     detail: string;
@@ -82,7 +84,7 @@ export function ActionProvider({
   ) {
     const result = await run(action, params, scope);
     if (!result.job) {
-      notify(result.message || "Configuration saved");
+      notify(result.message ? t(result.message) : t("Configuration saved"));
     }
     onDone?.();
   }
@@ -101,10 +103,11 @@ export function ActionProvider({
       }
       return;
     }
-    confirm(
-      action.replaceAll(".", " › "),
-      warning || "Apply this change to the device?",
-      () => perform(action, params, scope, onDone),
+    const defaultTitle = action.replaceAll(".", " › ");
+    const title =
+      lang === "zh-CN" && t(action) !== action ? t(action) : defaultTitle;
+    confirm(title, warning || t("Apply this change to the device?"), () =>
+      perform(action, params, scope, onDone),
     );
   }
   return (
@@ -122,7 +125,7 @@ export function ActionProvider({
           <span>{notice.text}</span>
           <button
             className="icon-button"
-            aria-label="Dismiss notification"
+            aria-label={t("Dismiss notification")}
             onClick={() => setNotice(null)}
           >
             <X size={16} />
@@ -131,7 +134,7 @@ export function ActionProvider({
       )}
       {dialog && (
         <Modal
-          title="Confirm device change"
+          title={t("Confirm device change")}
           onClose={() => !busy && setDialog(null)}
         >
           <div className="confirm-icon">
@@ -141,7 +144,7 @@ export function ActionProvider({
           <p className="muted preserve">{dialog.detail}</p>
           <div className="form-actions">
             <button disabled={busy} onClick={() => setDialog(null)}>
-              Cancel
+              {t("Cancel")}
             </button>
             <button
               className="primary"
@@ -163,7 +166,7 @@ export function ActionProvider({
               ) : (
                 <Check size={16} />
               )}{" "}
-              Confirm change
+              {t("Confirm change")}
             </button>
           </div>
         </Modal>
@@ -247,9 +250,10 @@ export function ErrorBox({ error }: { error?: string }) {
   return error ? <Notice danger>{error}</Notice> : null;
 }
 export function Loading() {
+  const { t } = useI18n();
   return (
     <div className="loading">
-      <LoaderCircle size={20} className="spin" /> Reading device…
+      <LoaderCircle size={20} className="spin" /> {t("Reading device…")}
     </div>
   );
 }
@@ -257,10 +261,11 @@ export function Empty({ children }: { children: ReactNode }) {
   return <div className="empty">{children}</div>;
 }
 export function Refresh({ onClick }: { onClick: () => void }) {
+  const { t } = useI18n();
   return (
     <button onClick={onClick}>
       <RefreshCw size={14} />
-      Refresh
+      {t("Refresh")}
     </button>
   );
 }
@@ -322,12 +327,13 @@ export function Select({
   );
 }
 export function KV({ rows }: { rows: [string, ReactNode][] }) {
+  const { t } = useI18n();
   return (
     <dl className="kv">
       {rows.map(([key, value]) => (
         <div key={key}>
           <dt>{key}</dt>
-          <dd>{value || <span className="muted">Not reported</span>}</dd>
+          <dd>{value || <span className="muted">{t("Not reported")}</span>}</dd>
         </div>
       ))}
     </dl>
@@ -342,6 +348,7 @@ export function Tabs({
   onChange: (value: string) => void;
   items: string[];
 }) {
+  const { t } = useI18n();
   return (
     <div className="tabs">
       {items.map((item) => (
@@ -350,7 +357,7 @@ export function Tabs({
           key={item}
           onClick={() => onChange(item)}
         >
-          {item}
+          {t(item)}
         </button>
       ))}
     </div>
@@ -367,6 +374,7 @@ export function Modal({
   onClose: () => void;
   wide?: boolean;
 }) {
+  const { t } = useI18n();
   return (
     <div
       className="modal-backdrop"
@@ -382,7 +390,7 @@ export function Modal({
           <h2>{title}</h2>
           <button
             className="icon-button"
-            aria-label="Close dialog"
+            aria-label={t("Close dialog")}
             onClick={onClose}
           >
             <X size={20} />
@@ -396,12 +404,13 @@ export function Modal({
 export function Form({
   children,
   onSubmit,
-  submit = "Save changes",
+  submit,
 }: {
   children: ReactNode;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
   submit?: string;
 }) {
+  const { t } = useI18n();
   return (
     <form
       onSubmit={(event) => {
@@ -412,14 +421,15 @@ export function Form({
       {children}
       <div className="form-actions">
         <button className="primary" type="submit">
-          {submit}
+          {submit ?? t("Save changes")}
         </button>
       </div>
     </form>
   );
 }
 export function Code({ children }: { children: ReactNode }) {
-  return <pre className="code">{children || "No output."}</pre>;
+  const { t } = useI18n();
+  return <pre className="code">{children || t("No output.")}</pre>;
 }
 export function PageIntro({
   eyebrow,

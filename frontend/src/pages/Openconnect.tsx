@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Plus } from "lucide-react";
 import { bytes, duration, useData } from "../api";
+import { formatDateTime, t, useI18n } from "../i18n";
 import {
   Badge,
   Card,
@@ -100,7 +101,7 @@ function readBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result).split(",")[1] || "");
-    reader.onerror = () => reject(new Error("Could not read the file"));
+    reader.onerror = () => reject(new Error(t("Could not read the file")));
     reader.readAsDataURL(file);
   });
 }
@@ -113,6 +114,7 @@ function tone(state: string) {
 }
 
 export default function Openconnect() {
+  const { t } = useI18n();
   const [form, setForm] = useState<Form>(emptyForm),
     [section, setSection] = useState(sections[0]),
     [uploads, setUploads] = useState<Record<string, string>>({}),
@@ -146,7 +148,7 @@ export default function Openconnect() {
       >
         {onOff.map(([value, name]) => (
           <option key={value} value={value}>
-            {name}
+            {t(name)}
           </option>
         ))}
       </select>
@@ -167,8 +169,8 @@ export default function Openconnect() {
       label={label}
       hint={
         stored
-          ? "A file is stored. Choose another to replace it."
-          : "PEM, DER or PKCS#12 (up to 48 KB)."
+          ? t("A file is stored. Choose another to replace it.")
+          : t("PEM, DER or PKCS#12 (up to 48 KB).")
       }
     >
       <input
@@ -179,7 +181,7 @@ export default function Openconnect() {
           const file = event.target.files?.[0];
           if (!file) return;
           if (file.size > 48000) {
-            notify("File is larger than 48 KB", true);
+            notify(t("File is larger than 48 KB"), true);
             return;
           }
           try {
@@ -204,7 +206,7 @@ export default function Openconnect() {
               )
             }
           />{" "}
-          Remove the stored file on save
+          {t("Remove the stored file on save")}
         </label>
       )}
     </Field>
@@ -248,7 +250,9 @@ export default function Openconnect() {
     act(
       "openconnect.save",
       params,
-      "Save this profile? Credentials are stored root-only on the stick. A running connection keeps old settings until you reconnect.",
+      t(
+        "Save this profile? Credentials are stored root-only on the stick. A running connection keeps old settings until you reconnect.",
+      ),
       startNew,
     );
     setUploads({});
@@ -262,38 +266,48 @@ export default function Openconnect() {
     <>
       <PageIntro
         title="OpenConnect"
-        description="Connect the stick, or its clients only, to an AnyConnect compatible VPN."
+        description={t(
+          "Connect the stick, or its clients only, to an AnyConnect compatible VPN.",
+        )}
       >
         <Refresh onClick={reload} />
         <button onClick={startNew}>
           <Plus size={14} />
-          New profile
+          {t("New profile")}
         </button>
       </PageIntro>
       <ErrorBox error={error} />
       {data && !data.installed && (
         <Notice danger>
-          openconnect or vpnc-scripts is missing. Install it from Packages or
-          run <code>{data.installHint}</code>.
+          {t(
+            "openconnect or vpnc-scripts is missing. Install it from Packages or run {hint}.",
+            { hint: data.installHint },
+          )}
         </Notice>
       )}
       {data?.v2rayaActive && (
         <Notice danger>
-          v2rayA is running. Stop it before connecting. They cannot run
-          together.
+          {t(
+            "v2rayA is running. Stop it before connecting. They cannot run together.",
+          )}
         </Notice>
       )}
       {clock && !clock.ntpSynced && skew > 30 && (
         <Notice danger={skew > 3600}>
-          The device clock is not synchronized, so TLS certificate checks can
-          fail.
+          {t(
+            "The device clock is not synchronized, so TLS certificate checks can fail.",
+          )}
           <ul className="help-list">
-            <li>The stick has no battery backed clock.</li>
+            <li>{t("The stick has no battery backed clock.")}</li>
             <li>
-              Device time: {new Date(clock.deviceTime * 1000).toLocaleString()}
+              {t("Device time: {time}", {
+                time: formatDateTime(clock.deviceTime * 1000),
+              })}
             </li>
             <li>
-              This browser: {new Date(browserTime * 1000).toLocaleString()}
+              {t("This browser: {time}", {
+                time: formatDateTime(browserTime * 1000),
+              })}
             </li>
           </ul>
           <button
@@ -301,19 +315,19 @@ export default function Openconnect() {
               act(
                 "openconnect.setclock",
                 { epoch: String(Math.floor(Date.now() / 1000)) },
-                "Set the device clock to this browser's time?",
+                t("Set the device clock to this browser's time?"),
               )
             }
           >
-            Set device clock from this browser
+            {t("Set device clock from this browser")}
           </button>
         </Notice>
       )}
       <div className="grid one-two">
         <div className="stack">
           <Card
-            title="Connection"
-            subtitle="One profile at a time"
+            title={t("Connection")}
+            subtitle={t("One profile at a time")}
             actions={
               <Badge tone={tone(status?.state)}>
                 {status?.state || "inactive"}
@@ -321,52 +335,61 @@ export default function Openconnect() {
             }
           >
             {status?.state === "inactive" || !status ? (
-              <Empty>Not connected.</Empty>
+              <Empty>{t("Not connected.")}</Empty>
             ) : (
               <KV
                 rows={[
-                  ["Profile", status.profile],
-                  ["Server", status.server],
-                  ["Tunnel address", status.ip],
+                  [t("Profile"), status.profile],
+                  [t("Server"), status.server],
+                  [t("Tunnel address"), status.ip],
                   [
-                    "Transport",
+                    t("Transport"),
                     status.transport &&
                       (status.transport === "DTLS"
-                        ? "DTLS (UDP)"
+                        ? t("DTLS (UDP)")
                         : status.transport === "TLS"
-                          ? "TLS only (TCP)"
+                          ? t("TLS only (TCP)")
                           : status.transport),
                   ],
                   [
-                    "Routing",
+                    t("Routing"),
                     status.scope === "self"
-                      ? "Stick and LAN clients"
+                      ? t("Stick and LAN clients")
                       : status.scope === "lan"
-                        ? `LAN clients only (${status.lan?.join(", ") || "none found"})`
+                        ? t("LAN clients only ({lan})", {
+                            lan: status.lan?.join(", ") || t("none"),
+                          })
                         : "",
                   ],
-                  ["VPN DNS", status.dns?.join(", ")],
+                  [t("VPN DNS"), status.dns?.join(", ")],
                   [
-                    "Uptime",
+                    t("Uptime"),
                     status.state === "connected" ? duration(status.uptime) : "",
                   ],
                   [
-                    "Traffic",
+                    t("Traffic"),
                     status.state === "connected"
-                      ? `${bytes(status.rx)} in, ${bytes(status.tx)} out`
+                      ? t("{rx} in, {tx} out", {
+                          rx: bytes(status.rx),
+                          tx: bytes(status.tx),
+                        })
                       : "",
                   ],
-                  ...(status.detail ? [["Detail", status.detail] as [string, string]] : []),
+                  ...(status.detail
+                    ? [[t("Detail"), status.detail] as [string, string]]
+                    : []),
                 ]}
               />
             )}
           </Card>
           <Card
-            title="Profiles"
+            title={t("Profiles")}
             actions={
               data?.lanFound?.length ? (
                 <small className="muted">
-                  LAN interfaces: {data.lanFound.join(", ")}
+                  {t("LAN interfaces: {list}", {
+                    list: data.lanFound.join(", "),
+                  })}
                 </small>
               ) : undefined
             }
@@ -377,7 +400,7 @@ export default function Openconnect() {
                   <strong>{profile.name}</strong>
                   <small className="muted" style={{ display: "block" }}>
                     {profile.server}
-                    {profile.enabled ? " · autostart" : ""}
+                    {profile.enabled ? t(" · autostart") : ""}
                   </small>
                   <div className="inline-actions wrap">
                     {busyProfile === profile.name ? (
@@ -386,7 +409,7 @@ export default function Openconnect() {
                           act("openconnect.down", { name: profile.name })
                         }
                       >
-                        Disconnect
+                        {t("Disconnect")}
                       </button>
                     ) : (
                       <button
@@ -396,12 +419,16 @@ export default function Openconnect() {
                             "openconnect.up",
                             { name: profile.name },
                             profile.routeSelf
-                              ? "Connect? All traffic from the stick and its clients uses the VPN. This can cut your access if you reach the web interface over a routed network."
-                              : "Connect? USB and hotspot clients use the VPN. The stick itself does not.",
+                              ? t(
+                                  "Connect? All traffic from the stick and its clients uses the VPN. This can cut your access if you reach the web interface over a routed network.",
+                                )
+                              : t(
+                                  "Connect? USB and hotspot clients use the VPN. The stick itself does not.",
+                                ),
                           )
                         }
                       >
-                        Connect
+                        {t("Connect")}
                       </button>
                     )}
                     <button
@@ -413,14 +440,16 @@ export default function Openconnect() {
                           { name: profile.name },
                           profile.enabled
                             ? ""
-                            : "Connect this profile at boot? Only one profile can autostart, and not while the proxy is enabled.",
+                            : t(
+                                "Connect this profile at boot? Only one profile can autostart, and not while the proxy is enabled.",
+                              ),
                         )
                       }
                     >
-                      {profile.enabled ? "Autostart off" : "Autostart on"}
+                      {profile.enabled ? t("Autostart off") : t("Autostart on")}
                     </button>
                     <button onClick={() => edit(profile)}>
-                      {editing === profile.name ? "Editing" : "Edit"}
+                      {editing === profile.name ? t("Editing") : t("Edit")}
                     </button>
                     <button
                       className="danger-text"
@@ -428,23 +457,25 @@ export default function Openconnect() {
                         act("openconnect.delete", { name: profile.name })
                       }
                     >
-                      Delete
+                      {t("Delete")}
                     </button>
                   </div>
                 </div>
               ))
             ) : (
-              <Empty>No profiles yet.</Empty>
+              <Empty>{t("No profiles yet.")}</Empty>
             )}
           </Card>
         </div>
         <Card
-          title={editing ? `Edit ${editing}` : "New profile"}
-          subtitle="Maps to openconnect options"
+          title={
+            editing ? t("Edit {name}", { name: editing }) : t("New profile")
+          }
+          subtitle={t("Maps to openconnect options")}
           actions={
             editing ? (
               <button className="text-button" onClick={startNew}>
-                Cancel
+                {t("Cancel")}
               </button>
             ) : undefined
           }
@@ -455,58 +486,68 @@ export default function Openconnect() {
               <>
                 <div className="form-grid">
                   <Input
-                    label="Profile name"
+                    label={t("Profile name")}
                     value={form.name}
                     maxLength={15}
                     pattern="[a-zA-Z0-9_.-]+"
                     required
                     readOnly={!!editing}
-                    hint={editing ? "Profiles cannot be renamed. Create a new profile to use another name." : undefined}
+                    hint={
+                      editing
+                        ? t(
+                            "Profiles cannot be renamed. Create a new profile to use another name.",
+                          )
+                        : undefined
+                    }
                     onChange={(event) => set("name", event.target.value)}
                   />
                   <Select
-                    label="Protocol"
+                    label={t("Protocol")}
                     value={form.protocol}
                     options={protocols}
                     onChange={(event) => set("protocol", event.target.value)}
                   />
                 </div>
-                {text("server", "Server", {
+                {text("server", t("Server"), {
                   required: true,
                   placeholder:
                     "vpn.example.com or https://vpn.example.com:8443",
-                  hint: "Host name or URL of the VPN gateway.",
+                  hint: t("Host name or URL of the VPN gateway."),
                 })}
                 <Select
-                  label="Routing scope"
+                  label={t("Routing scope")}
                   value={form.routeSelf}
                   options={[
-                    ["false", "USB and hotspot clients only"],
-                    ["true", "Clients and the stick's own traffic"],
+                    ["false", t("USB and hotspot clients only")],
+                    ["true", t("Clients and the stick's own traffic")],
                   ]}
                   onChange={(event) => set("routeSelf", event.target.value)}
                 />
                 <small className="muted">
                   {form.routeSelf === "true"
-                    ? "The tunnel becomes the default route and DNS for the stick and its clients."
-                    : "Only USB and hotspot clients use the VPN, with the VPN DNS. The stick keeps its own connection."}
+                    ? t(
+                        "The tunnel becomes the default route and DNS for the stick and its clients.",
+                      )
+                    : t(
+                        "Only USB and hotspot clients use the VPN, with the VPN DNS. The stick keeps its own connection.",
+                      )}
                 </small>
               </>
             )}
             {section === "Authentication" && (
               <>
                 <div className="form-grid">
-                  {text("username", "Username")}
+                  {text("username", t("Username"))}
                   <Field
-                    label="Password"
+                    label={t("Password")}
                     hint={
                       current?.hasPassword
-                        ? "A password is stored. Leave blank to keep it."
-                        : "Stored on the stick. Never shown again."
+                        ? t("A password is stored. Leave blank to keep it.")
+                        : t("Stored on the stick. Never shown again.")
                     }
                   >
                     <input
-                      aria-label="Password"
+                      aria-label={t("Password")}
                       type="password"
                       autoComplete="new-password"
                       value={form.password}
@@ -514,42 +555,42 @@ export default function Openconnect() {
                     />
                     {clearBox(
                       "password",
-                      "Remove the stored password on save",
+                      t("Remove the stored password on save"),
                       !!current?.hasPassword,
                     )}
                   </Field>
                 </div>
                 <div className="form-grid">
-                  {text("authGroup", groupLabel[p] || "Group", {
-                    hint: "Chosen on the server login form.",
+                  {text("authGroup", t(groupLabel[p] || "Group"), {
+                    hint: t("Chosen on the server login form."),
                   })}
                   {p === "anyconnect" &&
-                    text("userGroup", "User group (URL path)", {
-                      hint: "Initial request path (--usergroup).",
+                    text("userGroup", t("User group (URL path)"), {
+                      hint: t("Initial request path (--usergroup)."),
                     })}
                 </div>
                 <div className="form-grid">
                   <Select
-                    label="One time password"
+                    label={t("One time password")}
                     value={form.tokenMode}
                     options={[
-                      ["", "None"],
-                      ["totp", "TOTP (authenticator app)"],
-                      ["hotp", "HOTP (counter)"],
+                      ["", t("None")],
+                      ["totp", t("TOTP (authenticator app)")],
+                      ["hotp", t("HOTP (counter)")],
                     ]}
                     onChange={(event) => set("tokenMode", event.target.value)}
                   />
                   {form.tokenMode && (
                     <Field
-                      label="Token secret"
+                      label={t("Token secret")}
                       hint={
                         current?.hasTokenSecret
-                          ? "A secret is stored. Leave blank to keep it."
-                          : "Base32, or sha1:base32:SECRET."
+                          ? t("A secret is stored. Leave blank to keep it.")
+                          : t("Base32, or sha1:base32:SECRET.")
                       }
                     >
                       <input
-                        aria-label="Token secret"
+                        aria-label={t("Token secret")}
                         type="password"
                         autoComplete="new-password"
                         value={form.tokenSecret}
@@ -563,28 +604,30 @@ export default function Openconnect() {
                 <div className="form-grid">
                   {upload(
                     "certData",
-                    "Client certificate",
+                    t("Client certificate"),
                     !!current?.hasCert,
                     "cert",
                   )}
                   {upload(
                     "keyData",
-                    "Client private key",
+                    t("Client private key"),
                     !!current?.hasKey,
                     "key",
                   )}
                 </div>
                 {(current?.hasCert || uploads.certData) && (
                   <Field
-                    label="Key passphrase"
+                    label={t("Key passphrase")}
                     hint={
                       current?.hasKeyPassword
-                        ? "A passphrase is stored. Leave blank to keep it. No '#'."
-                        : "For encrypted keys or PKCS#12. No '#'."
+                        ? t(
+                            "A passphrase is stored. Leave blank to keep it. No '#'.",
+                          )
+                        : t("For encrypted keys or PKCS#12. No '#'.")
                     }
                   >
                     <input
-                      aria-label="Key passphrase"
+                      aria-label={t("Key passphrase")}
                       type="password"
                       autoComplete="new-password"
                       value={form.keyPassword}
@@ -594,7 +637,7 @@ export default function Openconnect() {
                     />
                     {clearBox(
                       "keyPassword",
-                      "Remove the stored passphrase on save",
+                      t("Remove the stored passphrase on save"),
                       !!current?.hasKeyPassword,
                     )}
                   </Field>
@@ -603,17 +646,21 @@ export default function Openconnect() {
             )}
             {section === "TLS & SNI" && (
               <>
-                {text("sni", "TLS SNI host name", {
+                {text("sni", t("TLS SNI host name"), {
                   placeholder: "front.example.com",
-                  hint: "Sent as the TLS server name (--sni). Useful behind a CDN or fronting host.",
+                  hint: t(
+                    "Sent as the TLS server name (--sni). Useful behind a CDN or fronting host.",
+                  ),
                 })}
-                {text("resolve", "Resolve host to IP", {
+                {text("resolve", t("Resolve host to IP"), {
                   placeholder: "vpn.example.com:203.0.113.10",
-                  hint: "HOST:IP. Skips DNS for that host (--resolve).",
+                  hint: t("HOST:IP. Skips DNS for that host (--resolve)."),
                 })}
                 <Field
-                  label="Pinned server certificates"
-                  hint="One per line: pin-sha256:BASE64, or sha256:HEX or sha1:HEX of the public key (--servercert). A pinned certificate needs no trusted CA."
+                  label={t("Pinned server certificates")}
+                  hint={t(
+                    "One per line: pin-sha256:BASE64, or sha256:HEX or sha1:HEX of the public key (--servercert). A pinned certificate needs no trusted CA.",
+                  )}
                 >
                   <textarea
                     className="editor"
@@ -624,11 +671,16 @@ export default function Openconnect() {
                   />
                 </Field>
                 <div className="form-grid">
-                  {upload("caData", "CA certificate", !!current?.hasCa, "ca")}
+                  {upload(
+                    "caData",
+                    t("CA certificate"),
+                    !!current?.hasCa,
+                    "ca",
+                  )}
                   {flag(
                     "noSystemTrust",
-                    "Ignore system CAs",
-                    "Trust only the CA file above.",
+                    t("Ignore system CAs"),
+                    t("Trust only the CA file above."),
                   )}
                 </div>
               </>
@@ -638,56 +690,70 @@ export default function Openconnect() {
                 <div className="form-grid">
                   {flag(
                     "noDtls",
-                    "Disable DTLS",
-                    "TLS over TCP only. Slower on lossy links, works where UDP is blocked.",
+                    t("Disable DTLS"),
+                    t(
+                      "TLS over TCP only. Slower on lossy links, works where UDP is blocked.",
+                    ),
                   )}
-                  {flag("pfs", "Require perfect forward secrecy")}
+                  {flag("pfs", t("Require perfect forward secrecy"))}
                 </div>
                 {form.noDtls !== "true" && (
                   <>
-                    {text("dtlsCiphers", "DTLS cipher list", {
-                      placeholder: "Leave empty to negotiate",
-                      hint: "OpenSSL style list (--dtls-ciphers).",
+                    {text("dtlsCiphers", t("DTLS cipher list"), {
+                      placeholder: t("Leave empty to negotiate"),
+                      hint: t("OpenSSL style list (--dtls-ciphers)."),
                     })}
                     <ul className="help-list muted">
-                      <li>This CPU has no AES instructions.</li>
+                      <li>{t("This CPU has no AES instructions.")}</li>
                       <li>
-                        ChaCha20-Poly1305 is about three times faster here.
+                        {t(
+                          "ChaCha20-Poly1305 is about three times faster here.",
+                        )}
                       </li>
                       <li>
-                        Leave the list empty to negotiate, usually ChaCha20.
+                        {t(
+                          "Leave the list empty to negotiate, usually ChaCha20.",
+                        )}
                       </li>
                     </ul>
                   </>
                 )}
                 <div className="form-grid three">
-                  {number("baseMtu", "Base MTU", "Path MTU to the server.")}
-                  {number("mtu", "MTU", "Legacy servers only.")}
-                  {number("forceDpd", "Dead peer detection", "Seconds.")}
+                  {number(
+                    "baseMtu",
+                    t("Base MTU"),
+                    t("Path MTU to the server."),
+                  )}
+                  {number("mtu", t("MTU"), t("Legacy servers only."))}
+                  {number("forceDpd", t("Dead peer detection"), t("Seconds."))}
                 </div>
                 <div className="form-grid three">
-                  {number("reconnectTimeout", "Reconnect timeout", "Seconds.")}
+                  {number(
+                    "reconnectTimeout",
+                    t("Reconnect timeout"),
+                    t("Seconds."),
+                  )}
                   {(p === "anyconnect" || p === "gp") &&
                     number(
                       "forceTrojan",
-                      "Trojan interval",
-                      "Minimum seconds between CSD runs.",
+                      t("Trojan interval"),
+                      t("Minimum seconds between CSD runs."),
                     )}
-                  {flag("noHttpKeepalive", "No HTTP keep-alive")}
+                  {flag("noHttpKeepalive", t("No HTTP keep-alive"))}
                 </div>
                 {flag(
                   "allowInsecureCrypto",
-                  "Allow 3DES and RC4",
-                  "Only for very old servers.",
+                  t("Allow 3DES and RC4"),
+                  t("Only for very old servers."),
                 )}
                 <div className="form-grid">
-                  {text("userAgent", "User agent")}
-                  {text("versionString", "Version string")}
+                  {text("userAgent", t("User agent"))}
+                  {text("versionString", t("Version string"))}
                   <Select
-                    label="Reported OS"
+                    label={t("Reported OS")}
                     value={form.os}
                     options={[
-                      ["", "Default"],
+                      ["", t("Default")],
                       "linux",
                       "linux-64",
                       "win",
@@ -697,11 +763,13 @@ export default function Openconnect() {
                     ]}
                     onChange={(event) => set("os", event.target.value)}
                   />
-                  {text("localHostname", "Local host name")}
+                  {text("localHostname", t("Local host name"))}
                 </div>
                 <Field
-                  label="Extra options"
-                  hint="One long option per line, such as no-proxy or queue-len=64. Options that run programs, read files or change privileges are refused."
+                  label={t("Extra options")}
+                  hint={t(
+                    "One long option per line, such as no-proxy or queue-len=64. Options that run programs, read files or change privileges are refused.",
+                  )}
                 >
                   <textarea
                     className="editor"
@@ -717,8 +785,10 @@ export default function Openconnect() {
         </Card>
       </div>
       <Card
-        title="Log"
-        subtitle={`Last 100 lines of ${form.name || status?.profile || "the profile"}`}
+        title={t("Log")}
+        subtitle={t("Last 100 lines of {name}", {
+          name: form.name || status?.profile || t("the profile"),
+        })}
       >
         <Code>{data?.logs?.join("\n")}</Code>
       </Card>

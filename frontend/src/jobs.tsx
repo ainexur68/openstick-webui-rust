@@ -14,6 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { api, useData, type Job } from "./api";
+import { formatTime, getLang, t, useI18n } from "./i18n";
 
 export const OperationScope = createContext("overview");
 
@@ -74,7 +75,7 @@ export function JobProvider({ children }: { children: ReactNode }) {
     scope: string,
   ) {
     if (pending.current.has(action))
-      throw new Error("This operation is already starting. Please wait.");
+      throw new Error(t("This operation is already starting. Please wait."));
     pending.current.add(action);
     setStarting([...pending.current]);
     setActionErrors((current) => ({ ...current, [action]: "" }));
@@ -161,16 +162,19 @@ const titles: Record<string, string> = {
   "package.remove": "Package removal",
   diagnostic: "Network diagnostic",
 };
-export const jobTitle = (label: string) =>
-  titles[label] || label.replaceAll(".", " · ").replaceAll("-", " ");
+export const jobTitle = (label: string) => {
+  if (titles[label]) return t(titles[label]);
+  if (getLang() === "zh-CN" && t(label) !== label) return t(label);
+  return label.replaceAll(".", " · ").replaceAll("-", " ");
+};
 export const jobStatus = (job: Job) =>
   job.status === "running"
-    ? "In progress"
+    ? t("In progress")
     : job.status === "success"
-      ? "Completed"
+      ? t("Completed")
       : job.status === "cancelled"
-        ? "Cancelled"
-        : "Failed";
+        ? t("Cancelled")
+        : t("Failed");
 
 function defaultScope(label: string) {
   const prefix = label.split(".")[0];
@@ -191,6 +195,7 @@ function defaultScope(label: string) {
 }
 
 export function PageOperations() {
+  const { t } = useI18n();
   const scope = useContext(OperationScope);
   const { jobs, scopes, error } = useJobs();
   const [dismissed, setDismissed] = useState<string[]>([]);
@@ -210,7 +215,10 @@ export function PageOperations() {
         <div className="notice danger" role="status">
           <AlertTriangle size={17} />
           <span>
-            Cannot update status: {error}. Operations may still be running.
+            {t(
+              "Cannot update status: {error}. Operations may still be running.",
+              { error },
+            )}
           </span>
         </div>
       )}
@@ -245,6 +253,7 @@ export function JobStatus({
   showOutput?: boolean;
   onDismiss?: () => void;
 }) {
+  const { t } = useI18n();
   const failed = !["running", "success"].includes(job.status);
   const [expanded, setExpanded] = useState(showOutput || failed);
   useEffect(() => {
@@ -273,8 +282,10 @@ export function JobStatus({
           <p>
             {description ||
               (job.status === "running"
-                ? "Running. You can keep using this page."
-                : `Finished ${new Date(job.finished || job.started).toLocaleTimeString()}`)}
+                ? t("Running. You can keep using this page.")
+                : t("Finished {time}", {
+                    time: formatTime(job.finished || job.started),
+                  }))}
           </p>
         </div>
         <button
@@ -282,13 +293,13 @@ export function JobStatus({
           aria-expanded={expanded}
           onClick={() => setExpanded(!expanded)}
         >
-          {expanded ? "Hide output" : "View output"}
+          {expanded ? t("Hide output") : t("View output")}
           <ChevronDown size={14} />
         </button>
         {onDismiss && job.status !== "running" && (
           <button
             className="icon-button"
-            aria-label="Dismiss operation"
+            aria-label={t("Dismiss operation")}
             onClick={onDismiss}
           >
             <X size={15} />
@@ -301,19 +312,22 @@ export function JobStatus({
 }
 
 function JobOutput({ job }: { job: Job }) {
+  const { t } = useI18n();
   const details = useJobDetails(job);
   return (
     <div className="operation-output">
       {details.error && (
         <p className="danger-text" role="status">
-          Cannot read live output: {details.error}. It may still be running.
+          {t("Cannot read live output: {error}. It may still be running.", {
+            error: details.error,
+          })}
         </p>
       )}
       <pre className="code">
         {details.job?.output ||
           (job.status === "running"
-            ? "Waiting for the device. It may be queued behind another task."
-            : "No output recorded.")}
+            ? t("Waiting for the device. It may be queued behind another task.")
+            : t("No output recorded."))}
       </pre>
     </div>
   );

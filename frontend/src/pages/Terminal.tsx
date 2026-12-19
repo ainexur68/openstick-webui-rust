@@ -3,9 +3,11 @@ import { Terminal as XTerm } from "@xterm/xterm";
 import { FitAddon } from "@xterm/addon-fit";
 import "@xterm/xterm/css/xterm.css";
 import { terminalURL } from "../api";
+import { t as translate, useI18n } from "../i18n";
 import { Badge, Card, PageIntro } from "../components";
 
 export default function Terminal({ username }: { username: string }) {
+  const { t } = useI18n();
   const container = useRef<HTMLDivElement>(null),
     [revision, setRevision] = useState(0),
     [connected, setConnected] = useState(false);
@@ -56,11 +58,15 @@ export default function Terminal({ username }: { username: string }) {
     socket.onclose = () => {
       setConnected(false);
       terminal.writeln(
-        "\r\n\x1b[33mSession closed. Click Reconnect to start a new shell.\x1b[0m",
+        translate(
+          "\r\n\x1b[33mSession closed. Click Reconnect to start a new shell.\x1b[0m",
+        ),
       );
     };
     socket.onerror = () =>
-      terminal.writeln("\r\nUnable to connect. Check that you are signed in.");
+      terminal.writeln(
+        translate("\r\nUnable to connect. Check that you are signed in."),
+      );
     const input = terminal.onData((data) => {
       if (socket.readyState === WebSocket.OPEN)
         socket.send(JSON.stringify({ type: "input", data }));
@@ -83,19 +89,23 @@ export default function Terminal({ username }: { username: string }) {
   return (
     <>
       <PageIntro
-        title="Web terminal"
-        description="A shell on the stick as your signed-in Debian account."
+        title={t("Web terminal")}
+        description={t(
+          "A shell on the stick as your signed-in Debian account.",
+        )}
       >
         <Badge tone={connected ? "green" : "red"}>
-          {connected ? `Connected · ${username}` : "Disconnected"}
+          {connected
+            ? t("Connected · {user}", { user: username })
+            : t("Disconnected")}
         </Badge>
         <button onClick={() => setRevision((value) => value + 1)}>
-          Reconnect
+          {t("Reconnect")}
         </button>
       </PageIntro>
       <Card className="terminal-card">
         <div className="terminal-title">
-          <span>{username}@openstick · login shell</span>
+          <span>{t("{user}@openstick · login shell", { user: username })}</span>
           <span className="terminal-meta">PTY / xterm-256color</span>
         </div>
         <div className="terminal-container">

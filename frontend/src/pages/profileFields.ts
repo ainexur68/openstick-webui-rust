@@ -1,6 +1,8 @@
 // Plain-language labels for NetworkManager connection settings. The keys are
 // sent to nmcli unchanged; only what the person sees is translated.
 
+import { t } from "../i18n";
+
 export type FieldKind = "text" | "select" | "toggle" | "secret" | "number";
 export type FieldMeta = {
   label: string;
@@ -40,7 +42,11 @@ export const profileFields: Record<string, FieldMeta> = {
     hint: "Higher wins when several connections could start.",
   },
 
-  "ipv4.method": { label: "IPv4 addressing", kind: "select", options: ipv4Methods },
+  "ipv4.method": {
+    label: "IPv4 addressing",
+    kind: "select",
+    options: ipv4Methods,
+  },
   "ipv4.addresses": {
     label: "IPv4 address",
     placeholder: "192.168.5.1/24",
@@ -48,7 +54,10 @@ export const profileFields: Record<string, FieldMeta> = {
   },
   "ipv4.gateway": { label: "IPv4 gateway", placeholder: "192.168.5.254" },
   "ipv4.dns": { label: "IPv4 DNS servers", placeholder: "1.1.1.1, 9.9.9.9" },
-  "ipv4.dns-search": { label: "DNS search domains", placeholder: "lan, home.arpa" },
+  "ipv4.dns-search": {
+    label: "DNS search domains",
+    placeholder: "lan, home.arpa",
+  },
   "ipv4.ignore-auto-dns": {
     label: "Use only the DNS servers above",
     kind: "toggle",
@@ -73,16 +82,36 @@ export const profileFields: Record<string, FieldMeta> = {
     label: "Connection can succeed without IPv4",
     kind: "toggle",
   },
-  "ipv4.dhcp-client-id": { label: "DHCP client ID", hint: "Leave empty unless your network needs one." },
+  "ipv4.dhcp-client-id": {
+    label: "DHCP client ID",
+    hint: "Leave empty unless your network needs one.",
+  },
 
-  "ipv6.method": { label: "IPv6 addressing", kind: "select", options: ipv6Methods },
+  "ipv6.method": {
+    label: "IPv6 addressing",
+    kind: "select",
+    options: ipv6Methods,
+  },
   "ipv6.addresses": { label: "IPv6 address", placeholder: "fd00::1/64" },
   "ipv6.gateway": { label: "IPv6 gateway" },
-  "ipv6.dns": { label: "IPv6 DNS servers", placeholder: "2606:4700:4700::1111" },
-  "ipv6.ignore-auto-dns": { label: "Use only the IPv6 DNS servers above", kind: "toggle" },
+  "ipv6.dns": {
+    label: "IPv6 DNS servers",
+    placeholder: "2606:4700:4700::1111",
+  },
+  "ipv6.ignore-auto-dns": {
+    label: "Use only the IPv6 DNS servers above",
+    kind: "toggle",
+  },
   "ipv6.routes": { label: "Extra IPv6 routes" },
-  "ipv6.route-metric": { label: "IPv6 route priority", kind: "number", hint: "Lower is preferred." },
-  "ipv6.never-default": { label: "Never use as the IPv6 default route", kind: "toggle" },
+  "ipv6.route-metric": {
+    label: "IPv6 route priority",
+    kind: "number",
+    hint: "Lower is preferred.",
+  },
+  "ipv6.never-default": {
+    label: "Never use as the IPv6 default route",
+    kind: "toggle",
+  },
 
   "802-11-wireless.ssid": { label: "Network name (SSID)" },
   "802-11-wireless.mode": {
@@ -113,7 +142,11 @@ export const profileFields: Record<string, FieldMeta> = {
     kind: "toggle",
     hint: "Hotspot: do not broadcast the name. Client: the network does not broadcast its name.",
   },
-  "802-11-wireless.mtu": { label: "MTU", placeholder: "auto", hint: "Packet size limit. Leave on auto." },
+  "802-11-wireless.mtu": {
+    label: "MTU",
+    placeholder: "auto",
+    hint: "Packet size limit. Leave on auto.",
+  },
   "802-11-wireless.cloned-mac-address": {
     label: "MAC address",
     placeholder: "permanent",
@@ -125,7 +158,11 @@ export const profileFields: Record<string, FieldMeta> = {
     options: [["wpa-psk", "WPA2 Personal (password)"]],
     hint: "To change a hotspot to open or WPA/WPA2 mixed, start it again from Wi-Fi, Access point. WPA3 is not available on this chip.",
   },
-  "802-11-wireless-security.psk": { label: "Wi-Fi password", kind: "secret", hint: "8 to 63 characters." },
+  "802-11-wireless-security.psk": {
+    label: "Wi-Fi password",
+    kind: "secret",
+    hint: "8 to 63 characters.",
+  },
 
   "802-3-ethernet.mtu": { label: "MTU", placeholder: "auto" },
   "802-3-ethernet.cloned-mac-address": {
@@ -134,7 +171,11 @@ export const profileFields: Record<string, FieldMeta> = {
     hint: "permanent, random, stable, or a fixed address.",
   },
 
-  "gsm.apn": { label: "APN", placeholder: "internet", hint: "Access point name from your carrier." },
+  "gsm.apn": {
+    label: "APN",
+    placeholder: "internet",
+    hint: "Access point name from your carrier.",
+  },
   "gsm.username": { label: "APN username", hint: "Most carriers need none." },
   "gsm.password": { label: "APN password", kind: "secret" },
   "gsm.auto-config": {
@@ -142,16 +183,34 @@ export const profileFields: Record<string, FieldMeta> = {
     kind: "toggle",
     hint: "Uses the mobile broadband database instead of the APN above.",
   },
-  "gsm.home-only": { label: "Never roam", kind: "toggle", hint: "Refuse to connect outside your home network." },
-  "gsm.pin": { label: "SIM PIN", kind: "secret", hint: "Only needed when the SIM has a PIN lock." },
+  "gsm.home-only": {
+    label: "Never roam",
+    kind: "toggle",
+    hint: "Refuse to connect outside your home network.",
+  },
+  "gsm.pin": {
+    label: "SIM PIN",
+    kind: "secret",
+    hint: "Only needed when the SIM has a PIN lock.",
+  },
   "gsm.network-id": {
     label: "Lock to network",
     placeholder: "41302",
     hint: "MCC and MNC of one operator. Empty allows any.",
   },
-  "gsm.number": { label: "Dial number", hint: "Legacy setting. Leave empty for LTE." },
+  "gsm.number": {
+    label: "Dial number",
+    hint: "Legacy setting. Leave empty for LTE.",
+  },
 };
 
 export function fieldMeta(key: string): FieldMeta {
-  return profileFields[key] || { label: key };
+  const meta = profileFields[key];
+  if (!meta) return { label: key };
+  return {
+    ...meta,
+    label: t(meta.label),
+    hint: meta.hint ? t(meta.hint) : undefined,
+    options: meta.options?.map(([value, text]) => [value, t(text)]),
+  };
 }

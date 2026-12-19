@@ -1,10 +1,26 @@
 import { useRef, useState } from "react";
 import { Download, HardDrive, Power, RotateCw, Upload } from "lucide-react";
 import { api, bytes, upload, useData } from "../api";
+import { useI18n } from "../i18n";
 
-type Disk = { name: string; size?: number | string; type?: string; fstype?: string; label?: string; ro?: boolean; mountpoints?: (string | null)[]; children?: Disk[] };
-function flattenDisks(list: Disk[] = [], depth = 0): (Disk & { depth: number })[] {
-  return list.flatMap((d) => [{ ...d, depth }, ...flattenDisks(d.children, depth + 1)]);
+type Disk = {
+  name: string;
+  size?: number | string;
+  type?: string;
+  fstype?: string;
+  label?: string;
+  ro?: boolean;
+  mountpoints?: (string | null)[];
+  children?: Disk[];
+};
+function flattenDisks(
+  list: Disk[] = [],
+  depth = 0,
+): (Disk & { depth: number })[] {
+  return list.flatMap((d) => [
+    { ...d, depth },
+    ...flattenDisks(d.children, depth + 1),
+  ]);
 }
 import {
   Badge,
@@ -39,6 +55,7 @@ const configurationFiles = [
 ];
 
 export default function System() {
+  const { lang, t } = useI18n();
   const { data, error, reload } = useData("system");
   const storage = useData("storage");
   const { act, notify, confirm } = useActions();
@@ -60,8 +77,8 @@ export default function System() {
   return (
     <>
       <PageIntro
-        title="System"
-        description="Device settings, security, backups and diagnostics."
+        title={t("System")}
+        description={t("Device settings, security, backups and diagnostics.")}
       >
         <Refresh
           onClick={() => {
@@ -85,10 +102,10 @@ export default function System() {
       {tab === "General" && (
         <div className="grid equal">
           <div className="stack">
-            <Card title="Device identity">
+            <Card title={t("Device identity")}>
               <Form onSubmit={() => act("system.hostname", { hostname })}>
                 <Input
-                  label="Hostname"
+                  label={t("Hostname")}
                   value={hostname}
                   placeholder={data?.hostname || "openstick-debian"}
                   required
@@ -96,16 +113,16 @@ export default function System() {
                 />
               </Form>
             </Card>
-            <Card title="Time & synchronization">
+            <Card title={t("Time & synchronization")}>
               <Code>{data?.time}</Code>
               <Form
-                submit="Set timezone"
+                submit={t("Set timezone")}
                 onSubmit={() =>
                   act("system.timezone", { timezone: timezoneValue })
                 }
               >
                 <Input
-                  label="IANA timezone"
+                  label={t("IANA timezone")}
                   value={timezoneValue}
                   required
                   onChange={(event) => setTimezone(event.target.value)}
@@ -113,21 +130,23 @@ export default function System() {
               </Form>
               <div className="inline-actions">
                 <button onClick={() => act("system.ntp", { enabled: "true" })}>
-                  Enable NTP
+                  {t("Enable NTP")}
                 </button>
                 <button onClick={() => act("system.ntp", { enabled: "false" })}>
-                  Disable NTP
+                  {t("Disable NTP")}
                 </button>
               </div>
             </Card>
           </div>
           <div className="stack">
-            <Card title="Power controls">
+            <Card title={t("Power controls")}>
               <Notice>
-                Reboot interrupts all connections.
+                {t("Reboot interrupts all connections.")}
                 <ul className="help-list">
                   <li>
-                    After shutdown, unplug and replug the stick to start it.
+                    {t(
+                      "After shutdown, unplug and replug the stick to start it.",
+                    )}
                   </li>
                 </ul>
               </Notice>
@@ -137,12 +156,14 @@ export default function System() {
                     act(
                       "system.reboot",
                       {},
-                      "Reboot the stick now? All connections and services will be interrupted.",
+                      t(
+                        "Reboot the stick now? All connections and services will be interrupted.",
+                      ),
                     )
                   }
                 >
                   <RotateCw size={15} />
-                  Reboot device
+                  {t("Reboot device")}
                 </button>
                 <button
                   className="danger-text"
@@ -150,23 +171,28 @@ export default function System() {
                     act(
                       "system.poweroff",
                       {},
-                      "Shut down the stick? You must unplug and replug it to start it again.",
+                      t(
+                        "Shut down the stick? You must unplug and replug it to start it again.",
+                      ),
                     )
                   }
                 >
                   <Power size={15} />
-                  Shut down
+                  {t("Shut down")}
                 </button>
               </div>
             </Card>
-            <Card title="Capabilities" subtitle="Tools found on this device">
+            <Card
+              title={t("Capabilities")}
+              subtitle={t("Tools found on this device")}
+            >
               <div className="capability-grid">
                 {Object.entries(data?.capabilities || {}).map(
                   ([name, supported]) => (
                     <div key={name}>
                       <span className="mono">{name}</span>
                       <Badge tone={supported ? "green" : "neutral"}>
-                        {supported ? "Installed" : "Absent"}
+                        {supported ? t("Installed") : t("Absent")}
                       </Badge>
                     </div>
                   ),
@@ -179,56 +205,67 @@ export default function System() {
       {tab === "Sign in & security" && (
         <div className="grid equal">
           <Card
-            title="Debian account authentication"
-            subtitle="One login for Debian, SSH and the web interface"
+            title={t("Debian account authentication")}
+            subtitle={t("One login for Debian, SSH and the web interface")}
           >
             <Notice>
-              This interface has root level access.
+              {t("This interface has root level access.")}
               <ul className="help-list">
-                <li>Keep it on trusted management networks.</li>
+                <li>{t("Keep it on trusted management networks.")}</li>
                 <li>
-                  The certificate is self-signed. Verify its SHA-256 fingerprint
-                  over SSH before trusting the browser warning.
+                  {t(
+                    "The certificate is self-signed. Verify its SHA-256 fingerprint over SSH before trusting the browser warning.",
+                  )}
                 </li>
-                <li>Port 80 redirects to HTTPS on port 443.</li>
+                <li>{t("Port 80 redirects to HTTPS on port 443.")}</li>
               </ul>
             </Notice>
             <KV
               rows={[
-                ["Authentication", "Local Debian OpenSSH / PAM"],
-                ["Password database", "Debian system accounts only"],
-                ["Required privileges", "UID 0 or sudo permission for /bin/sh"],
-                ["Session lifetime", "30 days"],
+                [t("Authentication"), t("Local Debian OpenSSH / PAM")],
+                [t("Password database"), t("Debian system accounts only")],
+                [
+                  t("Required privileges"),
+                  t("UID 0 or sudo permission for /bin/sh"),
+                ],
+                [t("Session lifetime"), t("30 days")],
               ]}
             />
             <Notice>
-              Passwords are checked through sshd on 127.0.0.1:22.
+              {t("Passwords are checked through sshd on 127.0.0.1:22.")}
               <ul className="help-list">
                 <li>
-                  Keep ssh.service running with password authentication and PAM
-                  on.
+                  {t(
+                    "Keep ssh.service running with password authentication and PAM on.",
+                  )}
                 </li>
                 <li>
-                  No separate password is stored and /etc/shadow is not copied.
+                  {t(
+                    "No separate password is stored and /etc/shadow is not copied.",
+                  )}
                 </li>
-                <li>Locked, expired and SSH-denied accounts cannot sign in.</li>
+                <li>
+                  {t("Locked, expired and SSH-denied accounts cannot sign in.")}
+                </li>
               </ul>
             </Notice>
           </Card>
           <Card
-            title="Linux account password"
-            subtitle="Used by Debian, SSH and the web interface"
+            title={t("Linux account password")}
+            subtitle={t("Used by Debian, SSH and the web interface")}
           >
             <Notice>
-              This changes the real Debian account password.
+              {t("This changes the real Debian account password.")}
               <ul className="help-list">
-                <li>All web sessions end after success.</li>
-                <li>Use the new password for SSH and the next sign in.</li>
-                <li>Keep a recovery path before you change it.</li>
+                <li>{t("All web sessions end after success.")}</li>
+                <li>
+                  {t("Use the new password for SSH and the next sign in.")}
+                </li>
+                <li>{t("Keep a recovery path before you change it.")}</li>
               </ul>
             </Notice>
             <Form
-              submit="Change Linux password"
+              submit={t("Change Linux password")}
               onSubmit={() =>
                 act("system.linux-password", {
                   user: linuxUser,
@@ -237,13 +274,13 @@ export default function System() {
               }
             >
               <Input
-                label="Linux username"
+                label={t("Linux username")}
                 required
                 value={linuxUser}
                 onChange={(event) => setLinuxUser(event.target.value)}
               />
               <Input
-                label="New password"
+                label={t("New password")}
                 type="password"
                 required
                 minLength={8}
@@ -252,7 +289,15 @@ export default function System() {
               />
             </Form>
             <p className="muted">
-              Manage accounts in the <a href="#users">User manager</a>.
+              {lang === "zh-CN" ? (
+                <>
+                  前往「<a href="#users">用户管理</a>」管理更多账户。
+                </>
+              ) : (
+                <>
+                  Manage accounts in the <a href="#users">User manager</a>.
+                </>
+              )}
             </p>
           </Card>
         </div>
@@ -261,27 +306,30 @@ export default function System() {
         <>
           <div className="grid equal">
             <Card
-              title="Configuration backup"
-              subtitle="Network, VPN, firewall and system settings"
+              title={t("Configuration backup")}
+              subtitle={t("Network, VPN, firewall and system settings")}
             >
               <Notice danger>
-                Archives contain Wi-Fi passwords and WireGuard private keys.
+                {t(
+                  "Archives contain Wi-Fi passwords and WireGuard private keys.",
+                )}
                 <ul className="help-list">
-                  <li>Store them securely.</li>
+                  <li>{t("Store them securely.")}</li>
                   <li>
-                    This is not a full eMMC image. Firmware flashing stays in
-                    the separate installer.
+                    {t(
+                      "This is not a full eMMC image. Firmware flashing stays in the separate installer.",
+                    )}
                   </li>
                 </ul>
               </Notice>
               <div className="inline-actions">
                 <a className="button primary" href="/api/backup">
                   <Download size={15} />
-                  Download backup
+                  {t("Download backup")}
                 </a>
                 <button onClick={() => restoreInput.current?.click()}>
                   <Upload size={15} />
-                  Restore archive
+                  {t("Restore archive")}
                 </button>
               </div>
               <input
@@ -293,8 +341,10 @@ export default function System() {
                   const file = event.target.files?.[0];
                   if (!file) return;
                   confirm(
-                    "Restore configuration",
-                    "Restore this archive? It replaces the matching configuration files. Old files are kept with a .pre-restore suffix. Restored settings are not active until you reload the services or reboot.",
+                    t("Restore configuration"),
+                    t(
+                      "Restore this archive? It replaces the matching configuration files. Old files are kept with a .pre-restore suffix. Restored settings are not active until you reload the services or reboot.",
+                    ),
                     async () => {
                       const result = await upload("restore?confirm=yes", file);
                       notify(result.message);
@@ -305,12 +355,13 @@ export default function System() {
               />
             </Card>
             <Card
-              title="Radio calibration backup"
-              subtitle="Read-only partition downloads"
+              title={t("Radio calibration backup")}
+              subtitle={t("Read-only partition downloads")}
             >
               <p className="muted">
-                Keep these private. They may contain your IMEI and radio
-                calibration.
+                {t(
+                  "Keep these private. They may contain your IMEI and radio calibration.",
+                )}
               </p>
               <div className="inline-actions wrap">
                 {["modemst1", "modemst2", "fsg", "fsc", "persist", "sec"].map(
@@ -327,35 +378,54 @@ export default function System() {
                 )}
               </div>
               <small className="muted">
-                Needs the partition under /dev/disk/by-partlabel. Read-only.
+                {t(
+                  "Needs the partition under /dev/disk/by-partlabel. Read-only.",
+                )}
               </small>
             </Card>
           </div>
-          <Card title="Storage & mounts" actions={<HardDrive size={18} />}>
+          <Card title={t("Storage & mounts")} actions={<HardDrive size={18} />}>
             <Code>{storage.data?.df}</Code>
-            <h3 className="section-label">Block devices</h3>
+            <h3 className="section-label">{t("Block devices")}</h3>
             <div className="table-wrap">
               <table>
                 <thead>
                   <tr>
-                    <th>Device</th>
-                    <th>Size</th>
-                    <th>Kind</th>
-                    <th>File system</th>
-                    <th>Mounted at</th>
+                    <th>{t("Device")}</th>
+                    <th>{t("Size")}</th>
+                    <th>{t("Kind")}</th>
+                    <th>{t("File system")}</th>
+                    <th>{t("Mounted at")}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {flattenDisks(storage.data?.disks?.blockdevices).map((d) => (
                     <tr key={d.name}>
-                      <td className="mono" style={{ paddingLeft: 12 + d.depth * 16 }}>
+                      <td
+                        className="mono"
+                        style={{ paddingLeft: 12 + d.depth * 16 }}
+                      >
                         {d.name}
                         {d.label && <small className="muted"> {d.label}</small>}
                       </td>
                       <td>{d.size ? bytes(Number(d.size)) : ""}</td>
-                      <td>{{ disk: "Disk", part: "Partition", loop: "Loop", rom: "ROM" }[d.type as string] || d.type}{d.ro ? ", read-only" : ""}</td>
+                      <td>
+                        {t(
+                          {
+                            disk: "Disk",
+                            part: "Partition",
+                            loop: "Loop",
+                            rom: "ROM",
+                          }[d.type as string] ||
+                            d.type ||
+                            "",
+                        )}
+                        {d.ro ? t(", read-only") : ""}
+                      </td>
                       <td>{d.fstype || ""}</td>
-                      <td className="mono">{(d.mountpoints || []).filter(Boolean).join(", ")}</td>
+                      <td className="mono">
+                        {(d.mountpoints || []).filter(Boolean).join(", ")}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -366,17 +436,17 @@ export default function System() {
       )}
       {tab === "Diagnostics" && (
         <div className="grid equal">
-          <Card title="Network diagnostic">
+          <Card title={t("Network diagnostic")}>
             <Form
-              submit="Run diagnostic"
+              submit={t("Run diagnostic")}
               onSubmit={() => act("diagnostic", diagnostic)}
             >
               <Select
-                label="Tool"
+                label={t("Tool")}
                 options={[
-                  ["ping", "Ping (4 packets)"],
-                  ["dns", "DNS lookup"],
-                  ["trace", "Traceroute (if installed)"],
+                  ["ping", t("Ping (4 packets)")],
+                  ["dns", t("DNS lookup")],
+                  ["trace", t("Traceroute (if installed)")],
                 ]}
                 value={diagnostic.type}
                 onChange={(event) =>
@@ -384,7 +454,7 @@ export default function System() {
                 }
               />
               <Input
-                label="Host or IP address"
+                label={t("Host or IP address")}
                 required
                 value={diagnostic.host}
                 onChange={(event) =>
@@ -399,16 +469,16 @@ export default function System() {
       {tab === "Advanced" && (
         <>
           <Notice danger>
-            Invalid settings can block boot or network access.
+            {t("Invalid settings can block boot or network access.")}
             <ul className="help-list">
-              <li>Take a configuration backup first.</li>
-              <li>Keep an SSH session open for recovery.</li>
+              <li>{t("Take a configuration backup first.")}</li>
+              <li>{t("Keep an SSH session open for recovery.")}</li>
             </ul>
           </Notice>
           <div className="grid equal">
             <Card
-              title="System configuration editor"
-              subtitle="Saved files are not applied automatically"
+              title={t("System configuration editor")}
+              subtitle={t("Saved files are not applied automatically")}
             >
               <div className="config-links">
                 {configurationFiles.map((path) => (
@@ -429,9 +499,9 @@ export default function System() {
                 ))}
               </div>
             </Card>
-            <Card title="Root crontab" subtitle="Jobs run as root">
+            <Card title={t("Root crontab")} subtitle={t("Jobs run as root")}>
               <Form
-                submit="Install crontab"
+                submit={t("Install crontab")}
                 onSubmit={() =>
                   act("system.cron", {
                     config:
@@ -442,7 +512,7 @@ export default function System() {
                   })
                 }
               >
-                <Field label="Scheduled jobs">
+                <Field label={t("Scheduled jobs")}>
                   <textarea
                     className="editor"
                     rows={14}
@@ -473,26 +543,33 @@ export default function System() {
 }
 
 function ProcessPanel() {
+  const { t } = useI18n();
   const { data, error, reload } = useData("processes", 10000);
   const { act } = useActions();
   const [pid, setPID] = useState(""),
     [signal, setSignal] = useState("TERM");
   return (
-    <Card title="Processes & listeners" actions={<Refresh onClick={reload} />}>
+    <Card
+      title={t("Processes & listeners")}
+      actions={<Refresh onClick={reload} />}
+    >
       <ErrorBox error={error} />
       <Form
-        submit="Send signal"
+        submit={t("Send signal")}
         onSubmit={() =>
           act(
             "process.signal",
             { pid, signal },
-            `Send SIG${signal} to process ${pid}? Killing system processes can break connectivity.`,
+            t(
+              "Send SIG{signal} to process {pid}? Killing system processes can break connectivity.",
+              { signal, pid },
+            ),
           )
         }
       >
         <div className="form-grid">
           <Input
-            label="PID"
+            label={t("PID")}
             type="number"
             min={2}
             required
@@ -500,19 +577,19 @@ function ProcessPanel() {
             onChange={(event) => setPID(event.target.value)}
           />
           <Select
-            label="Signal"
+            label={t("Signal")}
             value={signal}
             options={[
-              ["TERM", "Stop gracefully (TERM)"],
-              ["HUP", "Reload (HUP)"],
-              ["KILL", "Force stop (KILL)"],
+              ["TERM", t("Stop gracefully (TERM)")],
+              ["HUP", t("Reload (HUP)")],
+              ["KILL", t("Force stop (KILL)")],
             ]}
             onChange={(event) => setSignal(event.target.value)}
           />
         </div>
       </Form>
       <Code>{data?.output}</Code>
-      <h3 className="section-label">Listening sockets</h3>
+      <h3 className="section-label">{t("Listening sockets")}</h3>
       <Code>{data?.connections}</Code>
     </Card>
   );

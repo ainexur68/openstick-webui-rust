@@ -36,8 +36,15 @@ import {
   X,
 } from "lucide-react";
 import { saveTheme, storedTheme, type ThemeChoice } from "./theme";
+import { formatTime, type Lang, useI18n } from "./i18n";
 import { api, setCSRF, useData, type Job } from "./api";
-import { JobProvider, OperationScope, useJobs } from "./jobs";
+import {
+  JobProvider,
+  OperationScope,
+  jobStatus,
+  jobTitle,
+  useJobs,
+} from "./jobs";
 import {
   ActionProvider,
   Badge,
@@ -146,6 +153,7 @@ const pages: Record<string, ComponentType> = {
 };
 
 function Login({ onLogin }: { onLogin: (username: string) => void }) {
+  const { t } = useI18n();
   const [username, setUsername] = useState(""),
     [password, setPassword] = useState(""),
     [error, setError] = useState(""),
@@ -170,19 +178,22 @@ function Login({ onLogin }: { onLogin: (username: string) => void }) {
           }
         }}
       >
-        <Brand />
-        <h1>Sign in</h1>
-        <p className="muted">Use your Debian username and password.</p>
+        <div className="login-header">
+          <Brand />
+          <LangSwitch />
+        </div>
+        <h1>{t("Sign in")}</h1>
+        <p className="muted">{t("Use your Debian username and password.")}</p>
         <ErrorBox error={error} />
         <Input
-          label="Username"
+          label={t("Username")}
           autoComplete="username"
           value={username}
           onChange={(event) => setUsername(event.target.value)}
           required
         />
         <Input
-          label="Password"
+          label={t("Password")}
           type="password"
           autoComplete="current-password"
           value={password}
@@ -194,12 +205,38 @@ function Login({ onLogin }: { onLogin: (username: string) => void }) {
             <LoaderCircle size={17} className="spin" />
           ) : (
             <>
-              Sign in
+              {t("Sign in")}
               <ArrowRight size={17} />
             </>
           )}
         </button>
       </form>
+    </div>
+  );
+}
+
+const langOptions: { value: Lang; label: string; name: string }[] = [
+  { value: "en", label: "EN", name: "English" },
+  { value: "zh-CN", label: "简中", name: "简体中文" },
+];
+
+function LangSwitch() {
+  const { lang, setLang, t } = useI18n();
+  return (
+    <div className="lang-switch" role="group" aria-label={t("Language")}>
+      {langOptions.map(({ value, label, name }) => (
+        <button
+          key={value}
+          type="button"
+          className={lang === value ? "active" : ""}
+          aria-label={t("Switch language to {lang}", { lang: name })}
+          aria-pressed={lang === value}
+          title={name}
+          onClick={() => setLang(value)}
+        >
+          {label}
+        </button>
+      ))}
     </div>
   );
 }
@@ -211,16 +248,17 @@ const themeOptions = [
 ] as const;
 
 function ThemeSwitch() {
+  const { t } = useI18n();
   const [choice, setChoice] = useState<ThemeChoice>(storedTheme);
   return (
-    <div className="theme-switch" role="group" aria-label="Theme">
+    <div className="theme-switch" role="group" aria-label={t("Theme")}>
       {themeOptions.map(({ value, label, icon: Icon }) => (
         <button
           key={value}
           className={choice === value ? "active" : ""}
-          aria-label={`${label} theme`}
+          aria-label={t(`${label} theme`)}
           aria-pressed={choice === value}
-          title={`${label} theme`}
+          title={t(`${label} theme`)}
           onClick={() => {
             setChoice(value);
             saveTheme(value);
@@ -309,6 +347,7 @@ function Console({
   onLogout: () => void;
   onJobs: () => void;
 }) {
+  const { t } = useI18n();
   const [page, setPage] = useState(currentPage),
     [mobileOpen, setMobileOpen] = useState(false);
   const status = useData("status", 15000);
@@ -332,10 +371,11 @@ function Console({
     v2raya: !!proxy.data?.status?.active,
     openconnect: vpn.data?.status?.state === "connected",
   };
-  const title =
+  const title = t(
       navigation
         .flatMap((group) => group.items)
         .find((item) => item.id === page)?.label || "Overview",
+    ),
     Page = pages[page];
   return (
     <div className="app-shell">
@@ -350,7 +390,7 @@ function Console({
         <nav>
           {navigation.map((group) => (
             <div className="nav-group" key={group.group}>
-              <div className="nav-label">{group.group}</div>
+              <div className="nav-label">{t(group.group)}</div>
               {group.items.map((item) => (
                 <button
                   key={item.id}
@@ -359,7 +399,7 @@ function Console({
                   onClick={() => navigate(item.id)}
                 >
                   <item.icon size={17} />
-                  <span>{item.label}</span>
+                  <span>{t(item.label)}</span>
                   {running[item.id] && <Led tone="ok" />}
                   {item.id === "terminal" && (
                     <span className="nav-shortcut" aria-hidden="true">
@@ -384,7 +424,7 @@ function Console({
             }}
           >
             <small>{username}</small>
-            <span>Sign out</span>
+            <span>{t("Sign out")}</span>
             <LogOut size={16} />
           </button>
         </div>
@@ -394,28 +434,31 @@ function Console({
           <div className="breadcrumb">
             <button
               className="icon-button mobile-menu"
-              aria-label="Open navigation"
+              aria-label={t("Open navigation")}
               onClick={() => setMobileOpen(true)}
             >
               <Menu size={20} />
             </button>
-            <span>Device</span>
+            <span>{t("Device")}</span>
             <span className="slash">/</span>
             <strong>{title}</strong>
           </div>
           <div className="topbar-actions">
-            {status.error && <Badge tone="red">Device unreachable</Badge>}
+            {status.error && (
+              <Badge tone="red">{t("Device unreachable")}</Badge>
+            )}
             <button className="activity-button" onClick={onJobs}>
               {runningJobs ? (
                 <LoaderCircle size={16} className="spin" />
               ) : (
                 <Activity size={16} />
               )}
-              <span>Activity</span>
+              <span>{t("Activity")}</span>
               {runningJobs > 0 && (
                 <span className="activity-count">{runningJobs}</span>
               )}
             </button>
+            <LangSwitch />
             <ThemeSwitch />
             <span className="avatar">{username[0]?.toUpperCase()}</span>
           </div>
@@ -439,6 +482,7 @@ function Console({
 }
 
 function Jobs({ onClose }: { onClose: () => void }) {
+  const { t } = useI18n();
   const [selected, setSelected] = useState("");
   const { data, error } = useData<Job[]>(
     `jobs?selected=${encodeURIComponent(selected)}`,
@@ -446,17 +490,20 @@ function Jobs({ onClose }: { onClose: () => void }) {
   );
   const current = data?.find((job) => job.id === selected) || data?.[0];
   return (
-    <Modal wide title="Activity" onClose={onClose}>
+    <Modal wide title={t("Activity")} onClose={onClose}>
       <ErrorBox error={error} />
       {data && !data.length ? (
         <Empty>
-          Nothing has run yet. Saved settings and VPN connections appear here.
+          {t(
+            "Nothing has run yet. Saved settings and VPN connections appear here.",
+          )}
         </Empty>
       ) : (
         <>
           <p className="muted">
-            Actions keep running after you close this. The last 40 are kept
-            until the service restarts.
+            {t(
+              "Actions keep running after you close this. The last 40 are kept until the service restarts.",
+            )}
           </p>
           <div className="jobs-layout">
             <div className="jobs-list">
@@ -466,7 +513,7 @@ function Jobs({ onClose }: { onClose: () => void }) {
                   key={job.id}
                   onClick={() => setSelected(job.id)}
                 >
-                  <span>{job.label}</span>
+                  <span>{jobTitle(job.label)}</span>
                   <Badge
                     tone={
                       job.status === "success"
@@ -476,13 +523,13 @@ function Jobs({ onClose }: { onClose: () => void }) {
                           : "red"
                     }
                   >
-                    {job.status}
+                    {jobStatus(job)}
                   </Badge>
-                  <small>{new Date(job.started).toLocaleTimeString()}</small>
+                  <small>{formatTime(job.started)}</small>
                 </button>
               ))}
             </div>
-            <Code>{current?.output || "No output yet."}</Code>
+            <Code>{current?.output || t("No output yet.")}</Code>
           </div>
         </>
       )}

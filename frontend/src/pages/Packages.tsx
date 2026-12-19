@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Package, Search } from "lucide-react";
 import { useData } from "../api";
+import { useI18n } from "../i18n";
 import {
   Card,
   ErrorBox,
@@ -14,6 +15,7 @@ import {
 } from "../components";
 
 export default function Packages() {
+  const { t, tc } = useI18n();
   const { data, error, reload } = useData("packages");
   const { act } = useActions();
   const [search, setSearch] = useState(""),
@@ -24,38 +26,42 @@ export default function Packages() {
   return (
     <>
       <PageIntro
-        title="Packages"
-        description="Install and update Debian packages with APT."
+        title={t("Packages")}
+        description={t("Install and update Debian packages with APT.")}
       >
         <Refresh onClick={reload} />
-        <button onClick={() => act("package.update")}>Refresh APT index</button>
+        <button onClick={() => act("package.update")}>
+          {t("Refresh APT index")}
+        </button>
         <button
           onClick={() =>
             act(
               "package.upgrade",
               {},
-              "Upgrade all installed packages? It can take several minutes and restart services. Existing configuration files are kept.",
+              t(
+                "Upgrade all installed packages? It can take several minutes and restart services. Existing configuration files are kept.",
+              ),
             )
           }
         >
-          Upgrade system
+          {t("Upgrade system")}
         </button>
       </PageIntro>
       <ErrorBox error={error} />
       <Notice>
-        Do not unplug the stick while dpkg is running.
+        {t("Do not unplug the stick while dpkg is running.")}
         <ul className="help-list">
-          <li>Package operations need internet on the stick.</li>
-          <li>RAM and eMMC storage are limited. Avoid large stacks.</li>
+          <li>{t("Package operations need internet on the stick.")}</li>
+          <li>{t("RAM and eMMC storage are limited. Avoid large stacks.")}</li>
         </ul>
       </Notice>
-      <Card title="Install software" actions={<Package size={18} />}>
+      <Card title={t("Install software")} actions={<Package size={18} />}>
         <Form
-          submit="Install packages"
+          submit={t("Install packages")}
           onSubmit={() => act("package.install", { packages: names })}
         >
           <Input
-            label="Package names (space-separated)"
+            label={t("Package names (space-separated)")}
             placeholder="tcpdump traceroute nano"
             required
             value={names}
@@ -64,14 +70,16 @@ export default function Packages() {
         </Form>
       </Card>
       <Card
-        title="Installed packages"
-        subtitle={`${data?.packages?.length || 0} installed`}
+        title={t("Installed packages")}
+        subtitle={t("{count} installed", {
+          count: data?.packages?.length || 0,
+        })}
       >
         <div className="search-input">
           <Search size={16} />
           <input
-            aria-label="Search packages"
-            placeholder="Filter packages…"
+            aria-label={t("Search packages")}
+            placeholder={t("Filter packages…")}
             value={search}
             onChange={(event) => setSearch(event.target.value)}
           />
@@ -83,9 +91,9 @@ export default function Packages() {
             <table>
               <thead>
                 <tr>
-                  <th>Package</th>
-                  <th>Version</th>
-                  <th>Action</th>
+                  <th>{t("Package")}</th>
+                  <th>{t("Version")}</th>
+                  <th>{tc("Action_col", "Action")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -100,11 +108,14 @@ export default function Packages() {
                           act(
                             "package.remove",
                             { packages: entry[0] },
-                            `Remove ${entry[0]} and any dependent packages? Review APT output carefully.`,
+                            t(
+                              "Remove {pkg} and any dependent packages? Review APT output carefully.",
+                              { pkg: entry[0] },
+                            ),
                           )
                         }
                       >
-                        Remove
+                        {t("Remove")}
                       </button>
                     </td>
                   </tr>

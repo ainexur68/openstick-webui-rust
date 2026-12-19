@@ -10,6 +10,7 @@ import {
   Upload,
 } from "lucide-react";
 import { api, bytes, encode, upload, useData } from "../api";
+import { formatDateTime, useI18n } from "../i18n";
 import {
   Card,
   ErrorBox,
@@ -32,18 +33,19 @@ export function TextEditor({
   initial: string;
   onClose: () => void;
 }) {
+  const { t } = useI18n();
   const [content, setContent] = useState(initial);
   const { confirm, notify } = useActions();
   return (
     <Modal wide title={path} onClose={onClose}>
       <Notice>
-        Wrong system configuration can block networking or boot.
+        {t("Wrong system configuration can block networking or boot.")}
         <ul className="help-list">
-          <li>The previous file is saved as .webui.bak.</li>
-          <li>Changes are not reloaded automatically.</li>
+          <li>{t("The previous file is saved as .webui.bak.")}</li>
+          <li>{t("Changes are not reloaded automatically.")}</li>
         </ul>
       </Notice>
-      <Field label="File contents">
+      <Field label={t("File contents")}>
         <textarea
           className="editor"
           rows={25}
@@ -53,22 +55,24 @@ export function TextEditor({
         />
       </Field>
       <div className="form-actions">
-        <button onClick={onClose}>Close</button>
+        <button onClick={onClose}>{t("Close")}</button>
         <button
           className="primary"
           onClick={() =>
             confirm(
-              "Save system file",
-              `Replace ${path}? An existing file is backed up first.`,
+              t("Save system file"),
+              t("Replace {path}? An existing file is backed up first.", {
+                path,
+              }),
               async () => {
                 await api("file", { path, content, confirm: true });
-                notify("File saved. Reload the service to apply it.");
+                notify(t("File saved. Reload the service to apply it."));
                 onClose();
               },
             )
           }
         >
-          Save file
+          {t("Save file")}
         </button>
       </div>
     </Modal>
@@ -76,6 +80,7 @@ export function TextEditor({
 }
 
 export default function Files() {
+  const { t, tc } = useI18n();
   const [path, setPath] = useState("/etc"),
     [pathInput, setPathInput] = useState("/etc");
   const { data, error, reload } = useData(`files?path=${encode(path)}`);
@@ -104,13 +109,13 @@ export default function Files() {
   return (
     <>
       <PageIntro
-        title="Files & configuration"
-        description="Browse, edit, upload and download files on the stick."
+        title={t("Files & configuration")}
+        description={t("Browse, edit, upload and download files on the stick.")}
       >
         <Refresh onClick={reload} />
         <button onClick={() => fileInput.current?.click()}>
           <Upload size={14} />
-          Upload
+          {t("Upload")}
         </button>
         <button
           onClick={() => {
@@ -119,7 +124,7 @@ export default function Files() {
           }}
         >
           <File size={14} />
-          New file
+          {t("New file")}
         </button>
         <button
           onClick={() => {
@@ -128,7 +133,7 @@ export default function Files() {
           }}
         >
           <FolderPlus size={14} />
-          New folder
+          {t("New folder")}
         </button>
       </PageIntro>
       <ErrorBox error={error} />
@@ -142,7 +147,7 @@ export default function Files() {
         >
           <button
             type="button"
-            aria-label="Parent directory"
+            aria-label={t("Parent directory")}
             onClick={() =>
               navigate(path.split("/").slice(0, -1).join("/") || "/")
             }
@@ -150,11 +155,11 @@ export default function Files() {
             <ArrowUp size={16} />
           </button>
           <input
-            aria-label="Directory path"
+            aria-label={t("Directory path")}
             value={pathInput}
             onChange={(event) => setPathInput(event.target.value)}
           />
-          <button type="submit">Go</button>
+          <button type="submit">{t("Go")}</button>
         </form>
         {!data ? (
           <Loading />
@@ -163,11 +168,11 @@ export default function Files() {
             <table>
               <thead>
                 <tr>
-                  <th>Name</th>
-                  <th>Size</th>
-                  <th>Permissions</th>
-                  <th>Modified</th>
-                  <th>Actions</th>
+                  <th>{tc("Name_col", "Name")}</th>
+                  <th>{t("Size")}</th>
+                  <th>{t("Permissions")}</th>
+                  <th>{t("Modified")}</th>
+                  <th>{t("Actions")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -195,20 +200,20 @@ export default function Files() {
                     </td>
                     <td>{file.directory ? "—" : bytes(file.size)}</td>
                     <td className="mono">{file.mode}</td>
-                    <td>{new Date(file.modified).toLocaleString()}</td>
+                    <td>{formatDateTime(file.modified)}</td>
                     <td>
                       <div className="inline-actions">
                         {!file.directory && (
                           <>
                             <button
-                              title="Edit file"
+                              title={t("Edit file")}
                               className="icon-button"
                               onClick={() => edit(join(file.name))}
                             >
                               <Pencil size={15} />
                             </button>
                             <a
-                              title="Download file"
+                              title={t("Download file")}
                               className="button icon-button"
                               href={`/api/download?path=${encode(join(file.name))}`}
                             >
@@ -222,16 +227,19 @@ export default function Files() {
                             setFilename(file.name);
                           }}
                         >
-                          Rename
+                          {t("Rename")}
                         </button>
                         <button
-                          title="Delete file or empty directory"
+                          title={t("Delete file or empty directory")}
                           className="icon-button danger-text"
                           onClick={() =>
                             act(
                               "file.delete",
                               { path: join(file.name) },
-                              `Delete ${join(file.name)}? This cannot be undone. Directories must be empty.`,
+                              t(
+                                "Delete {path}? This cannot be undone. Directories must be empty.",
+                                { path: join(file.name) },
+                              ),
                             )
                           }
                         >
@@ -256,10 +264,10 @@ export default function Files() {
           try {
             if (file.size > 16 * 1024 ** 2)
               throw new Error(
-                "Upload limit is 16 MiB. Use scp for larger files.",
+                t("Upload limit is 16 MiB. Use scp for larger files."),
               );
             await upload(`upload?path=${encode(join(file.name))}`, file);
-            notify("File uploaded");
+            notify(t("File uploaded"));
             reload();
           } catch (error) {
             notify((error as Error).message, true);
@@ -279,7 +287,11 @@ export default function Files() {
       )}{" "}
       {(newDialog || rename) && (
         <Modal
-          title={rename ? "Rename item" : `New ${newDialog}`}
+          title={
+            rename
+              ? t("Rename item")
+              : t(newDialog === "folder" ? "New folder" : "New file")
+          }
           onClose={() => {
             setNewDialog("");
             setRename("");
@@ -292,7 +304,7 @@ export default function Files() {
                 filename.includes("/") ||
                 [".", "..", ""].includes(filename)
               ) {
-                notify("Use a filename without slashes", true);
+                notify(t("Use a filename without slashes"), true);
                 return;
               }
               if (rename)
@@ -308,14 +320,14 @@ export default function Files() {
             }}
           >
             <Input
-              label="Name"
+              label={tc("Name_col", "Name")}
               autoFocus
               required
               value={filename}
               onChange={(event) => setFilename(event.target.value)}
             />
             <div className="form-actions">
-              <button className="primary">Continue</button>
+              <button className="primary">{t("Continue")}</button>
             </div>
           </form>
         </Modal>

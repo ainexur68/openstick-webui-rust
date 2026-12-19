@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Play, Plus, RotateCw, Square, Trash2, Zap } from "lucide-react";
 import { api, bytes, duration, useData } from "../api";
+import { formatDateTime, useI18n } from "../i18n";
 import {
   Badge,
   Card,
@@ -44,23 +45,27 @@ interface Rule {
 const udpProtocols = ["hysteria2", "hysteria", "tuic", "juicity", "wireguard"];
 
 function NodeBadges({ node }: { node: ProxyNode }) {
+  const { t } = useI18n();
   return (
     <div className="inline-actions wrap">
-      {node.unsupported && <Badge tone="red">unsupported</Badge>}
+      {node.unsupported && <Badge tone="red">{t("unsupported")}</Badge>}
       {node.security === "reality" && <Badge tone="amber">REALITY</Badge>}
       {node.browserFingerprint && !node.nativeTLS && (
-        <Badge tone="amber">browser fingerprint: ~3x slower on this CPU</Badge>
+        <Badge tone="amber">
+          {t("browser fingerprint: ~3x slower on this CPU")}
+        </Badge>
       )}
-      {node.nativeTLS && <Badge tone="green">native TLS</Badge>}
+      {node.nativeTLS && <Badge tone="green">{t("native TLS")}</Badge>}
       {node.protocol === "hysteria" && (
-        <Badge tone="amber">~25 Mbps on this CPU</Badge>
+        <Badge tone="amber">{t("~25 Mbps on this CPU")}</Badge>
       )}
-      {node.edited && <Badge>edited</Badge>}
+      {node.edited && <Badge>{t("edited")}</Badge>}
     </div>
   );
 }
 
 export default function V2rayaPage() {
+  const { t, tc } = useI18n();
   const { data, error, reload } = useData("v2raya", 6000);
   const { act, notify } = useActions();
   const [links, setLinks] = useState(""),
@@ -86,7 +91,7 @@ export default function V2rayaPage() {
   const running = !!data?.status?.active;
   const active = nodes.find((n) => n.id === data?.settings?.active);
   const deviceClock = data?.clock
-    ? new Date(data.clock.device * 1000).toLocaleString()
+    ? formatDateTime(data.clock.device * 1000)
     : "";
   const skew = data?.clock
     ? Math.abs(data.clock.device - Math.floor(Date.now() / 1000))
@@ -109,18 +114,20 @@ export default function V2rayaPage() {
     <>
       <PageIntro
         title="v2rayA"
-        description="Proxy LAN clients through share links or subscriptions using TPROXY."
+        description={t(
+          "Proxy LAN clients through share links or subscriptions using TPROXY.",
+        )}
       >
         <Refresh onClick={reload} />
         {running ? (
           <>
             <button onClick={() => act("v2raya.restart")}>
               <RotateCw size={14} />
-              Restart
+              {t("Restart")}
             </button>
             <button className="danger-text" onClick={() => act("v2raya.stop")}>
               <Square size={14} />
-              Stop
+              {t("Stop")}
             </button>
           </>
         ) : (
@@ -131,93 +138,106 @@ export default function V2rayaPage() {
               act(
                 "v2raya.start",
                 {},
-                "Start the proxy? LAN clients are redirected through the selected node. Stopping restores direct internet.",
+                t(
+                  "Start the proxy? LAN clients are redirected through the selected node. Stopping restores direct internet.",
+                ),
               )
             }
           >
             <Play size={14} />
-            Start
+            {t("Start")}
           </button>
         )}
       </PageIntro>
       <ErrorBox error={error} />
       {data && !data.coreInstalled && (
         <Notice danger>
-          v2raya_core is missing from /usr/local/bin/v2raya_core.
+          {t("v2raya_core is missing from /usr/local/bin/v2raya_core.")}
         </Notice>
       )}
       {blocked && (
         <Notice danger>
-          OpenConnect is active ({data.openconnect.join(", ")}). Stop it first.
-          It cannot run with the proxy.
+          {t(
+            "OpenConnect is active ({list}). Stop it first. It cannot run with the proxy.",
+            { list: data.openconnect.join(", ") },
+          )}
         </Notice>
       )}
       {data && !data.clock.synchronized && skew > 30 && (
         <Notice>
-          The device clock is not synchronized. A clock off by more than a few
-          seconds breaks Shadowsocks 2022, VMess and TLS.
+          {t(
+            "The device clock is not synchronized. A clock off by more than a few seconds breaks Shadowsocks 2022, VMess and TLS.",
+          )}
           <ul className="help-list">
-            <li>The stick has no battery backed clock.</li>
-            <li>Device time: {deviceClock}</li>
-            {skew > 5 && <li>This browser differs by {duration(skew)}.</li>}
+            <li>{t("The stick has no battery backed clock.")}</li>
+            <li>{t("Device time: {time}", { time: deviceClock })}</li>
+            {skew > 5 && (
+              <li>
+                {t("This browser differs by {diff}.", {
+                  diff: duration(skew),
+                })}
+              </li>
+            )}
           </ul>
           <button
             onClick={() =>
               act(
                 "v2raya.setclock",
                 { epoch: String(Math.floor(Date.now() / 1000)) },
-                `Set the device clock to ${new Date().toLocaleString()}, this browser's time?`,
+                t("Set the device clock to {time}, this browser's time?", {
+                  time: formatDateTime(Date.now()),
+                }),
               )
             }
           >
-            Set device clock from this browser
+            {t("Set device clock from this browser")}
           </button>
         </Notice>
       )}
       <div className="grid one-two">
         <div className="stack">
-          <Card title="Status" subtitle="Proxy state and active node">
+          <Card title={t("Status")} subtitle={t("Proxy state and active node")}>
             <KV
               rows={[
                 [
-                  "State",
+                  t("State"),
                   <Badge tone={running ? "green" : "neutral"}>
-                    {running ? "running" : "stopped"}
+                    {running ? t("running") : t("stopped")}
                   </Badge>,
                 ],
-                ["Active node", active ? active.name : "None selected"],
+                [t("Active node"), active ? active.name : t("None selected")],
                 [
-                  "Mode",
+                  t("Mode"),
                   data?.settings?.mode === "global"
-                    ? "Proxy all"
-                    : "Rules (LAN and private always direct)",
+                    ? t("Proxy all")
+                    : t("Rules (LAN and private always direct)"),
                 ],
                 [
-                  "Core memory",
+                  t("Core memory"),
                   running && data.status.rssKiB
                     ? bytes(data.status.rssKiB * 1024)
                     : "",
                 ],
                 [
-                  "Uptime",
+                  t("Uptime"),
                   running && data.status.uptime
                     ? duration(data.status.uptime)
                     : "",
                 ],
                 [
-                  "Proxied interfaces",
-                  data?.lan?.length ? data.lan.join(", ") : "None detected",
+                  t("Proxied interfaces"),
+                  data?.lan?.length ? data.lan.join(", ") : t("None detected"),
                 ],
                 [
-                  "Stick's own traffic",
-                  data?.settings?.ownTraffic ? "Proxied" : "Direct",
+                  t("Stick's own traffic"),
+                  data?.settings?.ownTraffic ? t("Proxied") : t("Direct"),
                 ],
               ]}
             />
             <div className="inline-actions wrap">
               {data?.status?.enabled ? (
                 <button onClick={() => act("v2raya.disable")}>
-                  Autostart off
+                  {t("Autostart off")}
                 </button>
               ) : (
                 <button
@@ -226,29 +246,31 @@ export default function V2rayaPage() {
                     act(
                       "v2raya.enable",
                       {},
-                      "Start the proxy at boot? Only do this if the clock is reliable (LTE connected).",
+                      t(
+                        "Start the proxy at boot? Only do this if the clock is reliable (LTE connected).",
+                      ),
                     )
                   }
                 >
-                  Autostart on
+                  {t("Autostart on")}
                 </button>
               )}
               {data?.status?.enabled && (
-                <Badge tone="green">autostart on</Badge>
+                <Badge tone="green">{t("autostart on")}</Badge>
               )}
             </div>
           </Card>
           <Card
-            title="Routing"
-            subtitle="LAN and private ranges are never proxied"
+            title={t("Routing")}
+            subtitle={t("LAN and private ranges are never proxied")}
           >
             <Select
-              label="Mode"
+              label={t("Mode")}
               value={mode}
               onChange={(e) => setMode(e.target.value)}
               options={[
-                ["rules", "Rules: custom rules, everything else proxied"],
-                ["global", "Proxy all: custom rules ignored"],
+                ["rules", t("Rules: custom rules, everything else proxied")],
+                ["global", t("Proxy all: custom rules ignored")],
               ]}
             />
             <label className="check-row">
@@ -257,15 +279,17 @@ export default function V2rayaPage() {
                 checked={own}
                 onChange={(e) => setOwn(e.target.checked)}
               />{" "}
-              Also proxy the stick's own traffic
+              {t("Also proxy the stick's own traffic")}
             </label>
             {mode === "rules" && (
               <>
-                <div className="section-label">Custom rules (in order)</div>
+                <div className="section-label">
+                  {t("Custom rules (in order)")}
+                </div>
                 {rules.map((rule, index) => (
                   <div className="inline-actions wrap" key={index}>
                     <select
-                      aria-label="Rule type"
+                      aria-label={t("Rule type")}
                       value={rule.kind}
                       onChange={(e) =>
                         setRules(
@@ -275,11 +299,11 @@ export default function V2rayaPage() {
                         )
                       }
                     >
-                      <option value="domain">Domains</option>
-                      <option value="ip">IP / CIDR</option>
+                      <option value="domain">{t("Domains")}</option>
+                      <option value="ip">{t("IP / CIDR")}</option>
                     </select>
                     <input
-                      aria-label="Rule entries"
+                      aria-label={t("Rule entries")}
                       placeholder={
                         rule.kind === "domain"
                           ? "example.com full:a.b.com keyword:ads"
@@ -295,7 +319,7 @@ export default function V2rayaPage() {
                       }
                     />
                     <select
-                      aria-label="Rule action"
+                      aria-label={t("Rule action")}
                       value={rule.outbound}
                       onChange={(e) =>
                         setRules(
@@ -307,12 +331,12 @@ export default function V2rayaPage() {
                         )
                       }
                     >
-                      <option value="direct">Direct</option>
-                      <option value="proxy">Proxy</option>
-                      <option value="block">Block</option>
+                      <option value="direct">{t("Direct")}</option>
+                      <option value="proxy">{t("Proxy")}</option>
+                      <option value="block">{t("Block")}</option>
                     </select>
                     <button
-                      aria-label="Remove rule"
+                      aria-label={t("Remove rule")}
                       onClick={() =>
                         setRules(rules.filter((_, i) => i !== index))
                       }
@@ -330,7 +354,7 @@ export default function V2rayaPage() {
                   }
                 >
                   <Plus size={14} />
-                  Add rule
+                  {t("Add rule")}
                 </button>
               </>
             )}
@@ -346,56 +370,65 @@ export default function V2rayaPage() {
                       rules: rulesPayload,
                     },
                     running
-                      ? "Save routing? The proxy restarts to apply it."
-                      : "Save routing settings?",
+                      ? t("Save routing? The proxy restarts to apply it.")
+                      : t("Save routing settings?"),
                   )
                 }
               >
-                Save routing
+                {t("Save routing")}
               </button>
             </div>
             <p className="muted">
-              Geodata (geoip, geosite) is {data?.geodata ? "" : "not "}
-              available.{" "}
+              {t(
+                data?.geodata
+                  ? "Geodata (geoip, geosite) is available."
+                  : "Geodata (geoip, geosite) is not available.",
+              )}{" "}
               <button
                 disabled={!running}
                 onClick={() =>
                   act(
                     "v2raya.geodata",
                     {},
-                    "Download geoip.dat and geosite.dat (about 20 MB) through the proxy?",
+                    t(
+                      "Download geoip.dat and geosite.dat (about 20 MB) through the proxy?",
+                    ),
                   )
                 }
               >
-                Download geodata
+                {t("Download geodata")}
               </button>{" "}
-              {!running && "Start the proxy first."}
+              {!running && t("Start the proxy first.")}
             </p>
           </Card>
         </div>
         <div className="stack">
           <Card
-            title="Nodes"
-            subtitle={`${nodes.length} nodes`}
+            title={t("Nodes")}
+            subtitle={t("{count} nodes", { count: nodes.length })}
             actions={
               <button
-                onClick={() => act("v2raya.test", {}, "Test every TCP node?")}
+                onClick={() =>
+                  act("v2raya.test", {}, t("Test every TCP node?"))
+                }
               >
                 <Zap size={14} />
-                Test latency
+                {t("Test latency")}
               </button>
             }
           >
             {nodes.length === 0 ? (
-              <Empty>Paste share links or add a subscription below.</Empty>
+              <Empty>
+                {t("Paste share links or add a subscription below.")}
+              </Empty>
             ) : (
               <div className="table-wrap">
                 <table>
                   <thead>
                     <tr>
-                      <th>Name</th>
-                      <th>Type</th>
-                      <th>Latency</th>
+                      <th>{tc("Name_col", "Name")}</th>
+                      <th>{t("Type")}</th>
+                      <th>{tc("Latency_col", "Latency")}</th>
                       <th />
                     </tr>
                   </thead>
@@ -431,7 +464,7 @@ export default function V2rayaPage() {
                             : node.latency > 0
                               ? `${node.latency} ms`
                               : node.latency < 0
-                                ? "failed"
+                                ? t("failed")
                                 : "-"}
                         </td>
                         <td>
@@ -442,14 +475,14 @@ export default function V2rayaPage() {
                                 act("v2raya.node.select", { id: node.id })
                               }
                             >
-                              Use
+                              {t("Use")}
                             </button>
                             <button
                               onClick={() =>
                                 act("v2raya.test", { ids: node.id })
                               }
                             >
-                              Test
+                              {t("Test")}
                             </button>
                             {node.browserFingerprint &&
                               node.security !== "reality" && (
@@ -462,12 +495,12 @@ export default function V2rayaPage() {
                                   }
                                 >
                                   {node.nativeTLS
-                                    ? "Browser fingerprint"
-                                    : "Use native TLS"}
+                                    ? t("Browser fingerprint")
+                                    : t("Use native TLS")}
                                 </button>
                               )}
                             <button onClick={() => openEditor(node)}>
-                              Edit JSON
+                              {t("Edit JSON")}
                             </button>
                             <button
                               className="danger-text"
@@ -475,7 +508,7 @@ export default function V2rayaPage() {
                                 act("v2raya.node.delete", { id: node.id })
                               }
                             >
-                              Delete
+                              {t("Delete")}
                             </button>
                           </div>
                         </td>
@@ -486,21 +519,23 @@ export default function V2rayaPage() {
               </div>
             )}
             <ul className="help-list muted">
-              <li>Hysteria2 is CPU bound here, about 25 Mbps.</li>
+              <li>{t("Hysteria2 is CPU bound here, about 25 Mbps.")}</li>
               <li>
-                Native TLS is about 3 times faster than a browser fingerprint.
+                {t(
+                  "Native TLS is about 3 times faster than a browser fingerprint.",
+                )}
               </li>
             </ul>
           </Card>
           <Card
-            title="Import"
+            title={t("Import")}
             subtitle="vmess, vless, ss, trojan, trojan-go, socks, http, hysteria2, tuic, juicity, anytls, wireguard"
           >
             <Form
-              submit="Import links"
+              submit={t("Import links")}
               onSubmit={() => act("v2raya.import", { links })}
             >
-              <Field label="Share links, one per line">
+              <Field label={t("Share links, one per line")}>
                 <textarea
                   className="editor"
                   rows={5}
@@ -512,18 +547,22 @@ export default function V2rayaPage() {
             </Form>
           </Card>
           <Card
-            title="Subscriptions"
-            subtitle="Fetched by the stick over the internet"
+            title={t("Subscriptions")}
+            subtitle={t("Fetched by the stick over the internet")}
           >
             {data?.subs?.map((sub: any) => (
               <div className="tunnel-item" key={sub.id}>
                 <div>
                   <strong>{sub.name}</strong>
                   <small className="muted">
-                    {sub.count} nodes
+                    {tc("{count} nodes_sub", "{count} nodes", {
+                      count: sub.count,
+                    })}
                     {sub.updated &&
                       !sub.updated.startsWith("0001") &&
-                      `, updated ${new Date(sub.updated).toLocaleString()}`}
+                      t(", updated {time}", {
+                        time: formatDateTime(sub.updated),
+                      })}
                   </small>
                   {sub.error && <small className="muted">{sub.error}</small>}
                 </div>
@@ -531,7 +570,7 @@ export default function V2rayaPage() {
                   <button
                     onClick={() => act("v2raya.sub.refresh", { id: sub.id })}
                   >
-                    Refresh
+                    {t("Refresh")}
                   </button>
                   <button
                     className="danger-text"
@@ -539,28 +578,28 @@ export default function V2rayaPage() {
                       act(
                         "v2raya.sub.delete",
                         { id: sub.id },
-                        "Delete this subscription and all its nodes?",
+                        t("Delete this subscription and all its nodes?"),
                       )
                     }
                   >
-                    Delete with nodes
+                    {t("Delete with nodes")}
                   </button>
                 </div>
               </div>
             ))}
             <Form
-              submit="Add subscription"
+              submit={t("Add subscription")}
               onSubmit={() =>
                 act("v2raya.sub.add", { name: subName, url: subURL })
               }
             >
               <Input
-                label="Name"
+                label={tc("Name_col", "Name")}
                 value={subName}
                 onChange={(e) => setSubName(e.target.value)}
               />
               <Input
-                label="URL (http, https or sub://)"
+                label={t("URL (http, https or sub://)")}
                 value={subURL}
                 onChange={(e) => setSubURL(e.target.value)}
                 required
@@ -570,30 +609,31 @@ export default function V2rayaPage() {
         </div>
       </div>
       <Card
-        title="Core log"
-        subtitle="Last 100 lines of openstick-v2raya.service"
+        title={t("Core log")}
+        subtitle={t("Last 100 lines of openstick-v2raya.service")}
       >
         <Code>{data?.logs}</Code>
       </Card>
       {editing && (
         <Modal
           wide
-          title={`Outbound JSON: ${editing.node.name}`}
+          title={t("Outbound JSON: {name}", { name: editing.node.name })}
           onClose={() => setEditing(null)}
         >
           <Notice>
-            Raw v2raya_core outbound, validated before saving. The tag and
-            socket mark are added for you.
+            {t(
+              "Raw v2raya_core outbound, validated before saving. The tag and socket mark are added for you.",
+            )}
           </Notice>
           <Form
-            submit="Validate and save"
+            submit={t("Validate and save")}
             onSubmit={() => {
               const json = editing.json;
               act("v2raya.node.edit", { id: editing.node.id, outbound: json });
               setEditing(null);
             }}
           >
-            <Field label="Outbound">
+            <Field label={t("Outbound")}>
               <textarea
                 className="editor"
                 rows={22}

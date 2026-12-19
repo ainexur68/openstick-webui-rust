@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { MessageSquare, Send, Trash2 } from "lucide-react";
 import { Badge, Card, Empty, Field, Form, Input } from "../../components";
+import { getLang, useI18n } from "../../i18n";
 
 type Message = {
   id: string;
@@ -23,15 +24,23 @@ function when(timestamp: string) {
   if (!timestamp) return "";
   const date = new Date(timestamp);
   if (Number.isNaN(date.getTime())) return timestamp;
+  const locale = getLang() === "zh-CN" ? "zh-CN" : undefined;
   const today = new Date().toDateString() === date.toDateString();
   return today
-    ? date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-    : date.toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+    ? date.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" })
+    : date.toLocaleString(locale, {
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
 }
 
 // GSM 7-bit fits 160 characters per part; anything else is UCS-2 at 70.
 function segments(text: string) {
-  const gsm = /^[\x20-\x7E\n\r£¥èéùìòÇØøÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ¡ÄÖÑÜ§¿äöñüà]*$/.test(text);
+  const gsm = /^[\x20-\x7E\n\r£¥èéùìòÇØøÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ¡ÄÖÑÜ§¿äöñüà]*$/.test(
+    text,
+  );
   const single = gsm ? 160 : 70;
   const multi = gsm ? 153 : 67;
   const parts = text.length <= single ? 1 : Math.ceil(text.length / multi);
@@ -50,13 +59,18 @@ export default function SmsTab({
     onDone?: () => void,
   ) => void;
 }) {
+  const { t } = useI18n();
   const [draft, setDraft] = useState({ number: "", text: "" });
   const count = segments(draft.text);
   return (
     <div className="grid two-one">
       <Card
-        title="Inbox"
-        subtitle={messages.length ? `${messages.length} on the SIM and modem` : "Messages stored on the SIM and modem"}
+        title={t("Inbox")}
+        subtitle={
+          messages.length
+            ? t("{count} on the SIM and modem", { count: messages.length })
+            : t("Messages stored on the SIM and modem")
+        }
         actions={<MessageSquare size={18} className="muted" />}
       >
         {messages.length ? (
@@ -66,30 +80,59 @@ export default function SmsTab({
               return (
                 <article className={`sms ${m.direction}`} key={m.id}>
                   <header>
-                    <strong>{m.direction === "out" ? `To ${m.number}` : m.number || "Unknown sender"}</strong>
-                    {badge && <Badge tone={badge[0]}>{badge[1]}</Badge>}
+                    <strong>
+                      {m.direction === "out"
+                        ? t("To {number}", { number: m.number })
+                        : m.number || t("Unknown sender")}
+                    </strong>
+                    {badge && <Badge tone={badge[0]}>{t(badge[1])}</Badge>}
                     <time className="muted">{when(m.timestamp)}</time>
                   </header>
-                  <p>{m.text || <span className="muted">No text content</span>}</p>
+                  <p>
+                    {m.text || (
+                      <span className="muted">{t("No text content")}</span>
+                    )}
+                  </p>
                   <footer className="inline-actions">
                     {m.direction === "out" && m.state !== "sent" && (
                       <button
                         onClick={() =>
-                          modemAct("sms.send", { sms: m.id }, `Send this message to ${m.number}? Carrier charges may apply.`)
+                          modemAct(
+                            "sms.send",
+                            { sms: m.id },
+                            t(
+                              "Send this message to {number}? Carrier charges may apply.",
+                              { number: m.number },
+                            ),
+                          )
                         }
                       >
                         <Send size={13} />
-                        Send
+                        {t("Send")}
                       </button>
                     )}
                     {m.direction === "in" && /^\+?\d{3,}$/.test(m.number) && (
-                      <button onClick={() => setDraft((old) => ({ ...old, number: m.number }))}>Reply</button>
+                      <button
+                        onClick={() =>
+                          setDraft((old) => ({ ...old, number: m.number }))
+                        }
+                      >
+                        {t("Reply")}
+                      </button>
                     )}
                     <button
                       className="icon-button danger-text"
-                      aria-label="Delete message"
-                      title="Delete message"
-                      onClick={() => modemAct("sms.delete", { sms: m.id }, "Delete this message from the SIM? This cannot be undone.")}
+                      aria-label={t("Delete message")}
+                      title={t("Delete message")}
+                      onClick={() =>
+                        modemAct(
+                          "sms.delete",
+                          { sms: m.id },
+                          t(
+                            "Delete this message from the SIM? This cannot be undone.",
+                          ),
+                        )
+                      }
                     >
                       <Trash2 size={15} />
                     </button>
@@ -99,39 +142,54 @@ export default function SmsTab({
             })}
           </div>
         ) : (
-          <Empty>No messages.</Empty>
+          <Empty>{t("No messages.")}</Empty>
         )}
       </Card>
-      <Card title="New message">
+      <Card title={t("New message")}>
         <Form
-          submit="Send"
+          submit={t("Send")}
           onSubmit={() =>
             modemAct(
               "sms.create",
               { ...draft, send: "true" },
-              `Send this message to ${draft.number}? Carrier charges may apply.`,
+              t("Send this message to {number}? Carrier charges may apply.", {
+                number: draft.number,
+              }),
               () => setDraft({ number: "", text: "" }),
             )
           }
         >
           <Input
-            label="To"
+            label={t("To")}
             type="tel"
             placeholder="+94771234567"
             required
             value={draft.number}
-            onChange={(event) => setDraft((old) => ({ ...old, number: event.target.value }))}
+            onChange={(event) =>
+              setDraft((old) => ({ ...old, number: event.target.value }))
+            }
           />
           <Field
-            label="Message"
-            hint={`${draft.text.length} / ${count.limit} characters, ${count.parts} ${count.parts === 1 ? "part" : "parts"}`}
+            label={t("Message")}
+            hint={t(
+              count.parts === 1
+                ? "{len} / {limit} characters, {parts} part"
+                : "{len} / {limit} characters, {parts} parts",
+              {
+                len: draft.text.length,
+                limit: count.limit,
+                parts: count.parts,
+              },
+            )}
           >
             <textarea
               required
               rows={6}
               maxLength={1600}
               value={draft.text}
-              onChange={(event) => setDraft((old) => ({ ...old, text: event.target.value }))}
+              onChange={(event) =>
+                setDraft((old) => ({ ...old, text: event.target.value }))
+              }
             />
           </Field>
         </Form>

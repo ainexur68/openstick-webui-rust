@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useData } from "../api";
+import { useI18n } from "../i18n";
 import {
   Card,
   Code,
@@ -12,6 +13,7 @@ import {
 } from "../components";
 
 export default function Logs() {
+  const { t } = useI18n();
   const [tab, setTab] = useState("System journal"),
     [unit, setUnit] = useState(""),
     [priority, setPriority] = useState(""),
@@ -29,14 +31,14 @@ export default function Logs() {
   return (
     <>
       <PageIntro
-        title="Logs"
-        description="System journal, kernel events and the audit log."
+        title={t("Logs")}
+        description={t("System journal, kernel events and the audit log.")}
       >
         <button
           className={live ? "primary" : ""}
           onClick={() => setLive(!live)}
         >
-          {live ? "Live · 5s" : "Paused"}
+          {live ? t("Live · 5s") : t("Paused")}
         </button>
         <Refresh onClick={reload} />
       </PageIntro>
@@ -49,14 +51,14 @@ export default function Logs() {
       <Card>
         <div className="form-grid three">
           <Input
-            label="Filter text"
+            label={t("Filter text")}
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search visible output…"
+            placeholder={t("Search visible output…")}
           />
           {tab === "System journal" && (
             <Input
-              label="Service (optional)"
+              label={t("Service (optional)")}
               placeholder="ModemManager.service"
               value={unit}
               onChange={(event) => setUnit(event.target.value)}
@@ -64,20 +66,20 @@ export default function Logs() {
           )}{" "}
           {tab !== "Audit log" && (
             <Select
-              label="Minimum severity"
+              label={t("Minimum severity")}
               value={priority}
               options={[
-                ["", "All"],
-                ["3", "Error"],
-                ["4", "Warning"],
-                ["6", "Info"],
+                ["", t("All")],
+                ["3", t("Error")],
+                ["4", t("Warning")],
+                ["6", t("Info")],
               ]}
               onChange={(event) => setPriority(event.target.value)}
             />
           )}
         </div>
         <ErrorBox error={data?.error} />
-        <Code>{output || "No matching entries."}</Code>
+        <Code>{output || t("No matching entries.")}</Code>
       </Card>
     </>
   );

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { KeyRound, Plus } from "lucide-react";
 import { api, useData } from "../api";
+import { useI18n } from "../i18n";
 import {
   Card,
   Code,
@@ -30,6 +31,7 @@ PersistentKeepalive = 25
 `;
 
 export default function Wireguard() {
+  const { t } = useI18n();
   const { data, error, reload } = useData("wireguard", 10000);
   const { act, notify } = useActions();
   const [name, setName] = useState("wg0"),
@@ -41,7 +43,7 @@ export default function Wireguard() {
     <>
       <PageIntro
         title="WireGuard"
-        description="Manage WireGuard tunnels and keys."
+        description={t("Manage WireGuard tunnels and keys.")}
       >
         <Refresh onClick={reload} />
         <button
@@ -51,13 +53,16 @@ export default function Wireguard() {
           }}
         >
           <Plus size={14} />
-          New tunnel
+          {t("New tunnel")}
         </button>
       </PageIntro>
       <ErrorBox error={error} />
       <div className="grid one-two">
         <div className="stack">
-          <Card title="Saved tunnels" subtitle="Click a tunnel to edit">
+          <Card
+            title={t("Saved tunnels")}
+            subtitle={t("Click a tunnel to edit")}
+          >
             {data?.configs?.length ? (
               data.configs.map((tunnel: any) => (
                 <div className="tunnel-item" key={tunnel.name}>
@@ -76,32 +81,34 @@ export default function Wireguard() {
                         act(
                           "wireguard.up",
                           { name: tunnel.name },
-                          "Bring up this tunnel? Default route AllowedIPs can change internet and management routing.",
+                          t(
+                            "Bring up this tunnel? Default route AllowedIPs can change internet and management routing.",
+                          ),
                         )
                       }
                     >
-                      Start
+                      {t("Start")}
                     </button>
                     <button
                       onClick={() =>
                         act("wireguard.down", { name: tunnel.name })
                       }
                     >
-                      Stop
+                      {t("Stop")}
                     </button>
                     <button
                       onClick={() =>
                         act("wireguard.enable", { name: tunnel.name })
                       }
                     >
-                      Autostart on
+                      {t("Autostart on")}
                     </button>
                     <button
                       onClick={() =>
                         act("wireguard.disable", { name: tunnel.name })
                       }
                     >
-                      Autostart off
+                      {t("Autostart off")}
                     </button>
                     <button
                       className="danger-text"
@@ -109,41 +116,44 @@ export default function Wireguard() {
                         act("wireguard.delete", { name: tunnel.name })
                       }
                     >
-                      Delete
+                      {t("Delete")}
                     </button>
                   </div>
                 </div>
               ))
             ) : (
-              <Empty>No saved tunnels yet.</Empty>
+              <Empty>{t("No saved tunnels yet.")}</Empty>
             )}
           </Card>
-          <Card title="Key generator" subtitle="Generated on this stick">
+          <Card
+            title={t("Key generator")}
+            subtitle={t("Generated on this stick")}
+          >
             <button
               onClick={async () => {
                 try {
                   const value = await api("wireguard/keys", {});
                   setKeys(value);
-                  notify("Key pair generated. Nothing is saved yet.");
+                  notify(t("Key pair generated. Nothing is saved yet."));
                 } catch (error) {
                   notify((error as Error).message, true);
                 }
               }}
             >
               <KeyRound size={15} />
-              Generate key pair
+              {t("Generate key pair")}
             </button>
             {keys && (
               <>
                 <KV
                   rows={[
                     [
-                      "Public key",
+                      t("Public key"),
                       <span className="mono break-all">{keys.public}</span>,
                     ],
                   ]}
                 />
-                <Field label="Private key (keep secret)">
+                <Field label={t("Private key (keep secret)")}>
                   <input readOnly type="password" value={keys.private} />
                 </Field>
                 <button
@@ -156,24 +166,26 @@ export default function Wireguard() {
                     )
                   }
                 >
-                  Insert private key in editor
+                  {t("Insert private key in editor")}
                 </button>
               </>
             )}
           </Card>
         </div>
         <Card
-          title="Tunnel configuration"
-          subtitle="wg-quick syntax, multiple peers allowed"
+          title={t("Tunnel configuration")}
+          subtitle={t("wg-quick syntax, multiple peers allowed")}
         >
           <Notice>
-            The configuration contains private keys.
+            {t("The configuration contains private keys.")}
             <ul className="help-list">
-              <li>PostUp and PreDown hooks run as root.</li>
+              <li>{t("PostUp and PreDown hooks run as root.")}</li>
               <li>
-                Saving does not restart an active tunnel. Stop and start it.
+                {t(
+                  "Saving does not restart an active tunnel. Stop and start it.",
+                )}
               </li>
-              <li>DNS= needs resolvconf.</li>
+              <li>{t("DNS= needs resolvconf.")}</li>
             </ul>
           </Notice>
           <Form
@@ -181,19 +193,21 @@ export default function Wireguard() {
               act(
                 "wireguard.save",
                 { name, config },
-                "Save this configuration? Hooks run as root when the tunnel starts, so use trusted files only.",
+                t(
+                  "Save this configuration? Hooks run as root when the tunnel starts, so use trusted files only.",
+                ),
               )
             }
           >
             <Input
-              label="Tunnel name"
+              label={t("Tunnel name")}
               value={name}
               maxLength={15}
               pattern="[a-zA-Z0-9_.-]+"
               required
               onChange={(event) => setName(event.target.value)}
             />
-            <Field label="Configuration">
+            <Field label={t("Configuration")}>
               <textarea
                 className="editor"
                 rows={20}
@@ -206,11 +220,11 @@ export default function Wireguard() {
         </Card>
       </div>
       <Card
-        title="Live tunnel status"
-        subtitle="Handshakes, traffic, endpoints, allowed IPs"
+        title={t("Live tunnel status")}
+        subtitle={t("Handshakes, traffic, endpoints, allowed IPs")}
       >
         <ErrorBox error={data?.error} />
-        <Code>{data?.status || "No active WireGuard interfaces."}</Code>
+        <Code>{data?.status || t("No active WireGuard interfaces.")}</Code>
       </Card>
     </>
   );

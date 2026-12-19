@@ -1,7 +1,14 @@
 // Plain-language names for values that system tools report.
 
-const pick = (map: Record<string, string>) => (value?: string) =>
-  value ? map[value] ?? value.charAt(0).toUpperCase() + value.slice(1).replaceAll("-", " ") : "";
+import { t } from "./i18n";
+
+const pick = (map: Record<string, string>) => (value?: string) => {
+  if (!value) return "";
+  const label =
+    map[value] ??
+    value.charAt(0).toUpperCase() + value.slice(1).replaceAll("-", " ");
+  return t(label);
+};
 
 export const connectionType = pick({
   "802-11-wireless": "Wi-Fi",
@@ -27,15 +34,22 @@ export const connectionTypes: [string, string][] = [
 
 // Point-to-point links such as wwan report UNKNOWN even while they carry traffic.
 export function linkState(operstate?: string, hasAddress?: boolean) {
-  if (operstate === "UP" || (operstate === "UNKNOWN" && hasAddress)) return "Up";
-  if (operstate === "DOWN") return "Down";
-  if (operstate === "LOWERLAYERDOWN") return "No carrier";
-  return operstate === "UNKNOWN" ? "Idle" : pick({})(operstate?.toLowerCase());
+  if (operstate === "UP" || (operstate === "UNKNOWN" && hasAddress))
+    return t("Up");
+  if (operstate === "DOWN") return t("Down");
+  if (operstate === "LOWERLAYERDOWN") return t("No carrier");
+  return operstate === "UNKNOWN"
+    ? t("Idle")
+    : pick({})(operstate?.toLowerCase());
 }
 
 // The modem driver creates wwan0 to wwan7, but only wwan0 carries data here.
 // Spare channels stay listed only while they are up or have an address.
-export function inUse(iface: { ifname?: string; operstate?: string; addr_info?: unknown[] }) {
+export function inUse(iface: {
+  ifname?: string;
+  operstate?: string;
+  addr_info?: unknown[];
+}) {
   if (!/^wwan[1-9]/.test(iface.ifname || "")) return true;
   return iface.operstate === "UP" || !!iface.addr_info?.length;
 }
@@ -83,7 +97,7 @@ export const unlockRequired = pick({
 
 export const simLock = pick({
   "fixed-dialing": "Fixed dialing",
-  "sim": "SIM PIN",
+  sim: "SIM PIN",
   "ph-sim": "Phone-to-SIM",
   "net-pers": "Network lock",
 });
@@ -98,7 +112,14 @@ export function retries(list: string[] = []): [string, string][] {
   };
   return list.flatMap((entry) => {
     const m = entry.match(/^(\S+)\s*\((\d+)\)/);
-    return m ? [[names[m[1]] || m[1], `${m[2]} attempts left`] as [string, string]] : [];
+    return m
+      ? [
+          [
+            t(names[m[1]] || m[1]),
+            t("{count} attempts left", { count: m[2] }),
+          ] as [string, string],
+        ]
+      : [];
   });
 }
 

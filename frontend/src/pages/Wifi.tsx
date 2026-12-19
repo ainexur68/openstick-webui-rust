@@ -7,6 +7,7 @@ import {
   Wifi as WifiIcon,
 } from "lucide-react";
 import { type Profile, useData } from "../api";
+import { useI18n } from "../i18n";
 import { JobStatus, useOperation } from "../jobs";
 import {
   Badge,
@@ -26,6 +27,7 @@ import {
 import { ProfileEditor } from "./Network";
 
 export default function Wifi() {
+  const { lang, t } = useI18n();
   const { data, error, reload } = useData("network", 12000);
   const { act } = useActions();
   const scan = useOperation("wifi.scan");
@@ -44,34 +46,42 @@ export default function Wifi() {
     band: "bg",
     security: "wpa2",
   });
-  const warning =
-    "Changing Wi-Fi mode replaces the current connection and may cut internet access. Keep USB connected for recovery.";
+  const warning = t(
+    "Changing Wi-Fi mode replaces the current connection and may cut internet access. Keep USB connected for recovery.",
+  );
   return (
     <>
       <PageIntro
-        title="Wi-Fi"
-        description="Join a Wi-Fi network or run a hotspot."
+        title={t("Wi-Fi")}
+        description={t("Join a Wi-Fi network or run a hotspot.")}
       >
         <Badge tone={data?.radio === "enabled" ? "green" : "neutral"}>
-          Radio {data?.radio || "…"}
+          {t("Radio {state}", { state: data?.radio || "…" })}
         </Badge>
         <Refresh onClick={reload} />
       </PageIntro>
       <ErrorBox error={error} />
       <Notice>
-        The stick has one Wi-Fi radio. Switching between client and hotspot
-        replaces the current connection and can cut internet access.
+        {t(
+          "The stick has one Wi-Fi radio. Switching between client and hotspot replaces the current connection and can cut internet access.",
+        )}
         <ul className="help-list">
           <li>
-            Keep a USB connection
-            {data?.managementURL ? ` to ${data.managementURL}` : ""} for
-            recovery.
+            {data?.managementURL
+              ? t("Keep a USB connection to {url} for recovery.", {
+                  url: data.managementURL,
+                })
+              : t("Keep a USB connection for recovery.")}
           </li>
           <li>
-            Connecting or starting a hotspot makes it preferred after reboot.
+            {t(
+              "Connecting or starting a hotspot makes it preferred after reboot.",
+            )}
           </li>
           <li>
-            Disconnecting or stopping a profile turns off its autoconnect.
+            {t(
+              "Disconnecting or stopping a profile turns off its autoconnect.",
+            )}
           </li>
         </ul>
       </Notice>
@@ -83,8 +93,8 @@ export default function Wifi() {
       {tab === "Client" && (
         <div className="grid two-one">
           <Card
-            title="Nearby networks"
-            subtitle="Scan, then select one to join"
+            title={t("Nearby networks")}
+            subtitle={t("Scan, then select one to join")}
             actions={
               <button
                 disabled={scan.running || data?.radio === "disabled"}
@@ -95,7 +105,7 @@ export default function Wifi() {
                 ) : (
                   <Radio size={14} />
                 )}
-                {scan.running ? "Scanning…" : "Scan networks"}
+                {scan.running ? t("Scanning…") : t("Scan networks")}
               </button>
             }
           >
@@ -106,23 +116,27 @@ export default function Wifi() {
                 job={scan.job}
                 title={
                   scan.running
-                    ? "Looking for nearby networks"
+                    ? t("Looking for nearby networks")
                     : scan.job.status === "success"
-                      ? "Scan complete"
-                      : "Scan could not complete"
+                      ? t("Scan complete")
+                      : t("Scan could not complete")
                 }
                 description={
                   scan.running
-                    ? "Results update here automatically."
+                    ? t("Results update here automatically.")
                     : scan.job.status === "success"
-                      ? "Select a network below to connect."
-                      : "Showing cached networks. Check the output and try again."
+                      ? t("Select a network below to connect.")
+                      : t(
+                          "Showing cached networks. Check the output and try again.",
+                        )
                 }
               />
             )}
             {data?.radio === "disabled" && (
               <Notice>
-                Wi-Fi is off. Turn on the radio to scan for nearby networks.
+                {t(
+                  "Wi-Fi is off. Turn on the radio to scan for nearby networks.",
+                )}
               </Notice>
             )}
             {!data ? (
@@ -146,13 +160,14 @@ export default function Wifi() {
                       <WifiIcon size={21} />
                     </div>
                     <span className="wifi-name">
-                      <strong>{row[1] || "Hidden network"}</strong>
+                      <strong>{row[1] || t("Hidden network")}</strong>
                       <small>
-                        {row[3] || "Open"} · Channel {row[4]} · {row[5]}
+                        {row[3] || t("Open")} ·{" "}
+                        {t("Channel {ch}", { ch: row[4] })} · {row[5]}
                       </small>
                     </span>
                     {row[0] === "*" ? (
-                      <Badge tone="green">Connected</Badge>
+                      <Badge tone="green">{t("Connected")}</Badge>
                     ) : (
                       <span className="muted">{row[2]}%</span>
                     )}
@@ -170,24 +185,26 @@ export default function Wifi() {
             ) : (
               <Empty>
                 {scan.running
-                  ? "Searching for networks…"
+                  ? t("Searching for networks…")
                   : scan.job?.status === "success"
-                    ? "No networks found. Scan again or enter a name manually."
-                    : "Scan to find nearby networks."}
+                    ? t(
+                        "No networks found. Scan again or enter a name manually.",
+                      )
+                    : t("Scan to find nearby networks.")}
               </Empty>
             )}
           </Card>
           <div className="stack">
             <Card
-              title="Join a network"
-              subtitle="Saved as a NetworkManager profile"
+              title={t("Join a network")}
+              subtitle={t("Saved as a NetworkManager profile")}
             >
               <Form
-                submit="Connect to Wi-Fi"
+                submit={t("Connect to Wi-Fi")}
                 onSubmit={() => act("wifi.connect", client, warning)}
               >
                 <Input
-                  label="Network name (SSID)"
+                  label={t("Network name (SSID)")}
                   required
                   maxLength={32}
                   value={client.ssid}
@@ -196,10 +213,10 @@ export default function Wifi() {
                   }
                 />
                 <Input
-                  label="Password"
+                  label={t("Password")}
                   type="password"
                   value={client.password}
-                  placeholder="Leave blank for open networks"
+                  placeholder={t("Leave blank for open networks")}
                   onChange={(event) =>
                     setClient((old) => ({
                       ...old,
@@ -208,7 +225,7 @@ export default function Wifi() {
                   }
                 />
                 <Input
-                  label="Interface"
+                  label={t("Interface")}
                   value={client.interface}
                   onChange={(event) =>
                     setClient((old) => ({
@@ -218,10 +235,10 @@ export default function Wifi() {
                   }
                 />
                 <Select
-                  label="Hidden network"
+                  label={t("Hidden network")}
                   options={[
-                    ["no", "No, it broadcasts its name"],
-                    ["yes", "Yes, it is hidden"],
+                    ["no", t("No, it broadcasts its name")],
+                    ["yes", t("Yes, it is hidden")],
                   ]}
                   value={client.hidden}
                   onChange={(event) =>
@@ -230,9 +247,9 @@ export default function Wifi() {
                 />
               </Form>
             </Card>
-            <Card title="Radio control">
+            <Card title={t("Radio control")}>
               <p className="muted">
-                Turning the radio off disconnects client and hotspot.
+                {t("Turning the radio off disconnects client and hotspot.")}
               </p>
               <button
                 onClick={() =>
@@ -243,7 +260,9 @@ export default function Wifi() {
                   )
                 }
               >
-                Turn Wi-Fi {data?.radio === "enabled" ? "off" : "on"}
+                {data?.radio === "enabled"
+                  ? t("Turn Wi-Fi off")
+                  : t("Turn Wi-Fi on")}
               </button>
             </Card>
           </div>
@@ -252,35 +271,48 @@ export default function Wifi() {
       {tab === "Access point" && (
         <div className="grid equal">
           <Card
-            title="Start a hotspot"
+            title={t("Start a hotspot")}
             subtitle={
               data?.hotspotBridge
-                ? "Shares the USB LAN gateway and DHCP/DNS"
-                : "NetworkManager provides DHCP, DNS and NAT"
+                ? t("Shares the USB LAN gateway and DHCP/DNS")
+                : t("NetworkManager provides DHCP, DNS and NAT")
             }
           >
             <ErrorBox error={data?.hotspotBridgeError} />
             {data?.hotspotBridge && (
               <Notice>
-                The hotspot joins LAN bridge <code>{data.hotspotBridge}</code>.
+                {t("The hotspot joins LAN bridge {bridge}.", {
+                  bridge: data.hotspotBridge,
+                })}
                 <ul className="help-list">
                   <li>
-                    Hotspot and USB clients can open{" "}
-                    <a href={data.managementURL}>{data.managementURL}</a>.
+                    {lang === "zh-CN" ? (
+                      <>
+                        热点和 USB 客户端均可通过{" "}
+                        <a href={data.managementURL}>{data.managementURL}</a>{" "}
+                        访问本管理后台。
+                      </>
+                    ) : (
+                      <>
+                        Hotspot and USB clients can open{" "}
+                        <a href={data.managementURL}>{data.managementURL}</a>.
+                      </>
+                    )}
                   </li>
                   <li>
-                    Wi-Fi client and cellular connections cannot reach the web
-                    interface.
+                    {t(
+                      "Wi-Fi client and cellular connections cannot reach the web interface.",
+                    )}
                   </li>
                 </ul>
               </Notice>
             )}
             <Form
-              submit="Start hotspot"
+              submit={t("Start hotspot")}
               onSubmit={() => act("wifi.hotspot", ap, warning)}
             >
               <Input
-                label="Network name (SSID)"
+                label={t("Network name (SSID)")}
                 required
                 maxLength={32}
                 value={ap.ssid}
@@ -289,21 +321,23 @@ export default function Wifi() {
                 }
               />
               <Select
-                label="Security"
+                label={t("Security")}
                 value={ap.security}
                 options={[
-                  ["wpa2", "WPA2 Personal (AES), recommended"],
-                  ["wpa-wpa2", "WPA/WPA2 mixed, for very old devices"],
-                  ["open", "Open, no password"],
+                  ["wpa2", t("WPA2 Personal (AES), recommended")],
+                  ["wpa-wpa2", t("WPA/WPA2 mixed, for very old devices")],
+                  ["open", t("Open, no password")],
                 ]}
                 onChange={(event) =>
                   setAP((old) => ({ ...old, security: event.target.value }))
                 }
-                hint="WPA3 is not available: this Wi-Fi chip cannot protect management frames, which WPA3 requires."
+                hint={t(
+                  "WPA3 is not available: this Wi-Fi chip cannot protect management frames, which WPA3 requires.",
+                )}
               />
               {ap.security !== "open" ? (
                 <Input
-                  label="Password"
+                  label={t("Password")}
                   required
                   type="password"
                   minLength={8}
@@ -312,16 +346,17 @@ export default function Wifi() {
                   onChange={(event) =>
                     setAP((old) => ({ ...old, password: event.target.value }))
                   }
-                  hint="8 to 63 characters."
+                  hint={t("8 to 63 characters.")}
                 />
               ) : (
                 <Notice danger>
-                  Anyone in range can join an open hotspot, use your mobile data and
-                  reach this web interface's sign-in page.
+                  {t(
+                    "Anyone in range can join an open hotspot, use your mobile data and reach this web interface's sign-in page.",
+                  )}
                 </Notice>
               )}
               <Input
-                label="Wireless interface"
+                label={t("Wireless interface")}
                 value={ap.interface}
                 onChange={(event) =>
                   setAP((old) => ({ ...old, interface: event.target.value }))
@@ -330,11 +365,11 @@ export default function Wifi() {
             </Form>
           </Card>
           <Card
-            title="Existing AP profiles"
+            title={t("Existing AP profiles")}
             subtitle={
               data?.hotspotBridge
-                ? "Bridged profiles use the USB LAN subnet"
-                : "Set SSID, password, channel and subnet first"
+                ? t("Bridged profiles use the USB LAN subnet")
+                : t("Set SSID, password, channel and subnet first")
             }
           >
             {data?.profiles
@@ -343,11 +378,11 @@ export default function Wifi() {
                 <div className="profile-row" key={profile.uuid}>
                   <div>
                     <strong>{profile.name}</strong>
-                    <small>{profile.device || "Inactive"}</small>
+                    <small>{profile.device || t("Inactive")}</small>
                   </div>
                   <div className="inline-actions">
                     <button onClick={() => setEditing(profile)}>
-                      Configure
+                      {t("Configure")}
                     </button>
                     <button
                       onClick={() =>
@@ -358,25 +393,29 @@ export default function Wifi() {
                         )
                       }
                     >
-                      {profile.device ? "Stop" : "Activate"}
+                      {profile.device ? t("Stop") : t("Activate")}
                     </button>
                   </div>
                 </div>
               ))}
             <Notice>
-              Hotspot subnet depends on the profile.
+              {t("Hotspot subnet depends on the profile.")}
               <ul className="help-list">
-                <li>The factory profile uses 192.168.4.1/24.</li>
-                <li>A new hotspot may use NetworkManager’s 10.42.x.1.</li>
-                <li>Check Network, Interfaces after activation.</li>
-                <li>Set ipv4.addresses on the profile to choose a subnet.</li>
+                <li>{t("The factory profile uses 192.168.4.1/24.")}</li>
+                <li>
+                  {t("A new hotspot may use NetworkManager’s 10.42.x.1.")}
+                </li>
+                <li>{t("Check Network, Interfaces after activation.")}</li>
+                <li>
+                  {t("Set ipv4.addresses on the profile to choose a subnet.")}
+                </li>
               </ul>
             </Notice>
           </Card>
         </div>
       )}
       {tab === "Saved networks" && (
-        <Card title="Saved wireless profiles">
+        <Card title={t("Saved wireless profiles")}>
           {data?.profiles
             ?.filter((profile: Profile) => profile.type.includes("wireless"))
             .map((profile: Profile) => (
@@ -387,10 +426,10 @@ export default function Wifi() {
                 </div>
                 <div className="inline-actions">
                   <Badge tone={profile.device ? "green" : "neutral"}>
-                    {profile.device || "Inactive"}
+                    {profile.device || t("Inactive")}
                   </Badge>
                   <button onClick={() => setEditing(profile)}>
-                    Edit profile
+                    {t("Edit profile")}
                   </button>
                   <button
                     onClick={() =>
@@ -401,7 +440,7 @@ export default function Wifi() {
                       )
                     }
                   >
-                    {profile.device ? "Disconnect" : "Connect"}
+                    {profile.device ? t("Disconnect") : t("Connect")}
                   </button>
                 </div>
               </div>

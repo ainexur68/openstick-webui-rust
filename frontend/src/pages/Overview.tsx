@@ -12,6 +12,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { bytes, duration, useData, type Sample } from "../api";
+import { useI18n } from "../i18n";
 import {
   Card,
   ErrorBox,
@@ -41,6 +42,7 @@ function rateScale(max: number) {
 }
 
 function ThroughputChart({ samples, now }: { samples: Sample[]; now: number }) {
+  const { t } = useI18n();
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(720);
   useEffect(() => {
@@ -82,7 +84,7 @@ function ThroughputChart({ samples, now }: { samples: Sample[]; now: number }) {
         width={width}
         height={height}
         role="img"
-        aria-label="Download and upload throughput, last 10 minutes"
+        aria-label={t("Download and upload throughput, last 10 minutes")}
       >
         {rows.map((row) => {
           const value = (scale.top * row) / 4;
@@ -116,7 +118,7 @@ function ThroughputChart({ samples, now }: { samples: Sample[]; now: number }) {
               minutes === 10 ? "start" : minutes === 0 ? "end" : "middle"
             }
           >
-            {minutes ? `-${minutes}m` : "now"}
+            {minutes ? t("-{minutes}m", { minutes }) : t("now")}
           </text>
         ))}
         {!idle && visible.length > 1 && (
@@ -136,7 +138,7 @@ function ThroughputChart({ samples, now }: { samples: Sample[]; now: number }) {
             y={y(scale.top * 0.375) + 4}
             textAnchor="middle"
           >
-            No traffic in the last 10 minutes
+            {t("No traffic in the last 10 minutes")}
           </text>
         )}
       </svg>
@@ -190,6 +192,7 @@ export default function Overview({
 }: {
   navigate: (page: string) => void;
 }) {
+  const { t } = useI18n();
   const { data, error, reload } = useData("status", 5000);
   const network = useData("network", 20000);
   const modem = useData("modem", 30000);
@@ -255,35 +258,38 @@ export default function Overview({
   const stickUp = !!system.hostname;
   const uplink: HopState = wifiUplink
     ? {
-        label: "Uplink",
+        label: t("Uplink"),
         value: activeWifi[1],
-        detail: `Wi-Fi client${Number(activeWifi[2]) > 0 ? `, ${activeWifi[2]}%` : ""}`,
+        detail:
+          Number(activeWifi[2]) > 0
+            ? t("Wi-Fi client, {pct}%", { pct: activeWifi[2] })
+            : t("Wi-Fi client"),
         tone: "ok",
         page: "wifi",
       }
     : defaultRoute && modemOnline
       ? {
-          label: "Uplink",
-          value: operator || "Cellular",
+          label: t("Uplink"),
+          value: operator || t("Cellular"),
           detail: `${tech ? `${String(tech).toUpperCase()}, ` : ""}${quality}%`,
           tone: "ok",
           page: "cellular",
         }
       : defaultRoute
         ? {
-            label: "Uplink",
+            label: t("Uplink"),
             value: defaultRoute.dev,
             mono: true,
             tone: "ok",
             page: "network",
           }
         : {
-            label: "Uplink",
+            label: t("Uplink"),
             value: network.loading
-              ? "Checking"
+              ? t("Checking")
               : simMissing
-                ? "No SIM"
-                : "No default route",
+                ? t("No SIM")
+                : t("No default route"),
             tone: network.loading ? "off" : "danger",
             page: modemOnline || !firstModem ? "network" : "cellular",
           };
@@ -291,21 +297,26 @@ export default function Overview({
   const tunnel: HopState =
     vpnState === "connected" || vpnState === "connecting"
       ? {
-          label: "Tunnel",
+          label: t("Tunnel"),
           value: vpnStatus.profile || "OpenConnect",
-          detail: vpnState === "connecting" ? "Connecting" : "OpenConnect",
+          detail: vpnState === "connecting" ? t("Connecting") : "OpenConnect",
           tone: vpnState === "connected" ? "ok" : "warn",
           page: "openconnect",
         }
       : proxyRunning
         ? {
-            label: "Tunnel",
+            label: t("Tunnel"),
             value: proxyNode?.name || "v2rayA",
             detail: "v2rayA",
             tone: "ok",
             page: "v2raya",
           }
-        : { label: "Tunnel", value: "Direct", tone: "off", page: "overview" };
+        : {
+            label: t("Tunnel"),
+            value: t("Direct"),
+            tone: "off",
+            page: "overview",
+          };
   const tunnelActive = tunnel.tone !== "off";
   const clientsUp = usbUp || hotspotUp;
   const wires: Wire[] = [
@@ -327,13 +338,13 @@ export default function Overview({
     {
       title: "CPU",
       value: `${sample.cpu.toFixed(1)}%`,
-      detail: "Quad-core Snapdragon 410",
+      detail: t("Quad-core Snapdragon 410"),
       icon: Cpu,
       hue: "blue",
       meter: sample.cpu,
     },
     {
-      title: "Memory",
+      title: t("Memory"),
       value: `${memUsed.toFixed(0)}%`,
       detail: `${bytes(system.memory.MemTotal - system.memory.MemAvailable)} / ${bytes(system.memory.MemTotal)}`,
       meter: memUsed,
@@ -341,18 +352,18 @@ export default function Overview({
       hue: "violet",
     },
     {
-      title: "Storage",
+      title: t("Storage"),
       value: `${diskUsed.toFixed(0)}%`,
-      detail: `${bytes(disk.available)} available`,
+      detail: t("{size} available", { size: bytes(disk.available) }),
       meter: diskUsed,
       icon: HardDrive,
       hue: "teal",
     },
     {
-      title: "Temperature",
+      title: t("Temperature"),
       value: sample.temperature
         ? `${sample.temperature.toFixed(0)}°C`
-        : "Not reported",
+        : t("Not reported"),
       detail: "SoC",
       icon: Thermometer,
       hue: "orange",
@@ -363,8 +374,8 @@ export default function Overview({
   return (
     <>
       <PageIntro
-        title="Overview"
-        description="Device status and live resource usage."
+        title={t("Overview")}
+        description={t("Device status and live resource usage.")}
       >
         <Refresh
           onClick={() => {
@@ -380,14 +391,18 @@ export default function Overview({
       <ErrorBox error={network.error} />
       <ErrorBox error={modem.error} />
       <section className="device-bar">
-        <span>{system.model || "OpenStick Linux device"}</span>
-        <span className="mono">Kernel {system.kernel?.split("-")[0]}</span>
+        <span>{system.model || t("OpenStick Linux device")}</span>
+        <span className="mono">
+          {t("Kernel {version}", {
+            version: system.kernel?.split("-")[0] || "",
+          })}
+        </span>
         <span>
-          Uptime <b className="mono">{duration(system.uptime)}</b>
+          {t("Uptime")} <b className="mono">{duration(system.uptime)}</b>
         </span>
         <span className="mono">v{system.version}</span>
       </section>
-      <section className="card path-card" aria-label="Link path">
+      <section className="card path-card" aria-label={t("Link path")}>
         <div className="card-body">
           <div className="path">
             <div className="hop hop-group" style={hue("teal")}>
@@ -395,24 +410,29 @@ export default function Overview({
                 <span className="chip small">
                   <Laptop size={14} />
                 </span>
-                Clients
+                {t("Clients")}
               </span>
               <button className="hop-row" onClick={() => navigate("network")}>
                 <Led tone={usbUp ? "ok" : "off"} />
                 <span>USB</span>
                 <small className="mono">
-                  {usbUp ? usbIp || "usb0" : "down"}
+                  {usbUp ? usbIp || "usb0" : t("down")}
                 </small>
               </button>
               <button className="hop-row" onClick={() => navigate("wifi")}>
                 <Led tone={hotspotUp ? "ok" : "off"} />
-                <span>Hotspot</span>
+                <span>{t("Hotspot")}</span>
                 <small className="mono">
                   {hotspotUp
                     ? hotspotClients === undefined
                       ? "wlan0"
-                      : `${hotspotClients} ${hotspotClients === 1 ? "client" : "clients"}`
-                    : "off"}
+                      : t(
+                          hotspotClients === 1
+                            ? "{count} client"
+                            : "{count} clients",
+                          { count: hotspotClients },
+                        )
+                    : t("off")}
                 </small>
               </button>
             </div>
@@ -422,7 +442,7 @@ export default function Overview({
               hop={{
                 label: "openstick",
                 value: system.hostname,
-                detail: `Up ${duration(system.uptime)}`,
+                detail: t("Up {uptime}", { uptime: duration(system.uptime) }),
                 tone: stickUp ? "ok" : "off",
                 page: "system",
                 icon: Usb,
@@ -461,7 +481,7 @@ export default function Overview({
               <div
                 className={`meter ${tile.meter > 90 ? "danger" : tile.meter > 80 ? "warn" : ""}`}
                 role="meter"
-                aria-label={`${tile.title} used`}
+                aria-label={t("{title} used", { title: tile.title })}
                 aria-valuenow={Math.round(tile.meter)}
                 aria-valuemin={0}
                 aria-valuemax={100}
@@ -472,14 +492,14 @@ export default function Overview({
           </div>
         ))}
       </div>
-      <Card title="Throughput" subtitle="Uplink, last 10 minutes">
+      <Card title={t("Throughput")} subtitle={t("Uplink, last 10 minutes")}>
         <div className="legend">
           <span>
-            <i className="swatch down" /> Download{" "}
+            <i className="swatch down" /> {t("Download")}{" "}
             <strong className="mono">{bytes(sample.rx)}/s</strong>
           </span>
           <span>
-            <i className="swatch up" /> Upload{" "}
+            <i className="swatch up" /> {t("Upload")}{" "}
             <strong className="mono">{bytes(sample.tx)}/s</strong>
           </span>
         </div>

@@ -1,8 +1,7 @@
 import { useState } from "react";
-import {
-  ShieldAlert,
-} from "lucide-react";
+import { ShieldAlert } from "lucide-react";
 import { type Profile, useData } from "../api";
+import { useI18n } from "../i18n";
 import { ipFamilies, retries, simLock, unlockRequired } from "../labels";
 import {
   Card,
@@ -26,6 +25,7 @@ import StatusTab from "./cellular/StatusTab";
 import TtlTab from "./cellular/TtlTab";
 
 export default function Cellular() {
+  const { t } = useI18n();
   const { data, error, reload } = useData("modem", 15000);
   const network = useData("network");
   const { act } = useActions();
@@ -55,8 +55,8 @@ export default function Cellular() {
   return (
     <>
       <PageIntro
-        title="Cellular & SIM"
-        description="Modem status, APN, SIM security and SMS."
+        title={t("Cellular & SIM")}
+        description={t("Modem status, APN, SIM security and SMS.")}
       >
         <Refresh
           onClick={() => {
@@ -70,14 +70,15 @@ export default function Cellular() {
         <Loading />
       ) : !entry ? (
         <Empty>
-          No modem found. Check Services, ModemManager and the logs.
+          {t("No modem found. Check Services, ModemManager and the logs.")}
         </Empty>
       ) : (
         <>
           {generic["state-failed-reason"] === "sim-missing" && (
             <Notice danger>
-              No SIM detected. Radio and SMS may fail until a SIM is installed
-              and the modem is reinitialized.
+              {t(
+                "No SIM detected. Radio and SMS may fail until a SIM is installed and the modem is reinitialized.",
+              )}
             </Notice>
           )}
           <Tabs
@@ -96,19 +97,19 @@ export default function Cellular() {
           {tab === "APN & connection" && (
             <div className="grid equal">
               <Card
-                title="Persistent mobile profiles"
-                subtitle="Recommended. NetworkManager handles routing."
+                title={t("Persistent mobile profiles")}
+                subtitle={t("Recommended. NetworkManager handles routing.")}
               >
                 {cellularProfiles.length ? (
                   cellularProfiles.map((profile: Profile) => (
                     <div className="profile-row" key={profile.uuid}>
                       <div>
                         <strong>{profile.name}</strong>
-                        <small>{profile.device || "Not connected"}</small>
+                        <small>{profile.device || t("Not connected")}</small>
                       </div>
                       <div className="inline-actions">
                         <button onClick={() => setEditing(profile)}>
-                          APN settings
+                          {t("APN settings")}
                         </button>
                         <button
                           className="primary"
@@ -117,38 +118,42 @@ export default function Cellular() {
                             act(
                               profile.device ? "profile.down" : "profile.up",
                               { uuid: profile.uuid },
-                              "Change the mobile data connection? Carrier charges may apply.",
+                              t(
+                                "Change the mobile data connection? Carrier charges may apply.",
+                              ),
                             )
                           }
                         >
-                          {profile.device ? "Disconnect" : "Connect"}
+                          {profile.device ? t("Disconnect") : t("Connect")}
                         </button>
                       </div>
                     </div>
                   ))
                 ) : (
                   <Empty>
-                    No mobile profile. Create a GSM connection in Network,
-                    Connections.
+                    {t(
+                      "No mobile profile. Create a GSM connection in Network, Connections.",
+                    )}
                   </Empty>
                 )}
                 <Notice>
-                  Using a manual APN?
+                  {t("Using a manual APN?")}
                   <ul className="help-list">
-                    <li>Set gsm.auto-config to no on the profile.</li>
+                    <li>{t("Set gsm.auto-config to no on the profile.")}</li>
                     <li>
-                      APN settings cover APN, login, SIM PIN, roaming, IP
-                      family, DNS and route priority.
+                      {t(
+                        "APN settings cover APN, login, SIM PIN, roaming, IP family, DNS and route priority.",
+                      )}
                     </li>
                   </ul>
                 </Notice>
               </Card>
               <Card
-                title="Low-level modem connection"
-                subtitle="Diagnostic only"
+                title={t("Low-level modem connection")}
+                subtitle={t("Diagnostic only")}
               >
                 <Form
-                  submit="Create modem data bearer"
+                  submit={t("Create modem data bearer")}
                   onSubmit={(event) => {
                     const form = new FormData(event.currentTarget);
                     modemAct(
@@ -157,7 +162,9 @@ export default function Cellular() {
                         apn: String(form.get("apn")),
                         "ip-type": String(form.get("ip-type")),
                       },
-                      "Create a modem bearer? It gives no internet access on its own. Use a profile for that.",
+                      t(
+                        "Create a modem bearer? It gives no internet access on its own. Use a profile for that.",
+                      ),
                     );
                   }}
                 >
@@ -168,13 +175,16 @@ export default function Cellular() {
                     required
                   />
                   <Select
-                    label="IP family"
+                    label={t("IP family")}
                     name="ip-type"
-                    options={ipFamilies}
+                    options={ipFamilies.map(([value, label]) => [
+                      value,
+                      t(label),
+                    ])}
                   />
                 </Form>
                 <button onClick={() => modemAct("modem.disconnect")}>
-                  Disconnect all modem bearers
+                  {t("Disconnect all modem bearers")}
                 </button>
               </Card>
             </div>
@@ -182,40 +192,46 @@ export default function Cellular() {
           {tab === "SIM security" && (
             <div className="grid equal">
               <Card
-                title="PIN & PUK management"
+                title={t("PIN & PUK management")}
                 actions={<ShieldAlert size={18} />}
               >
                 <Notice danger>
-                  Wrong PIN or PUK attempts can permanently lock the SIM.
+                  {t("Wrong PIN or PUK attempts can permanently lock the SIM.")}
                   <ul className="help-list">
-                    <li>Check the remaining retries under Lock status.</li>
-                    <li>Never guess the PUK. Ask your carrier.</li>
+                    <li>
+                      {t("Check the remaining retries under Lock status.")}
+                    </li>
+                    <li>{t("Never guess the PUK. Ask your carrier.")}</li>
                   </ul>
                 </Notice>
                 <Form
-                  submit="Apply SIM operation"
+                  submit={t("Apply SIM operation")}
                   onSubmit={() =>
                     modemAct(
                       simAction,
                       { sim: simID, ...simForm },
-                      "Apply this SIM operation? Wrong attempts use up retries and can lock the SIM.",
+                      t(
+                        "Apply this SIM operation? Wrong attempts use up retries and can lock the SIM.",
+                      ),
                     )
                   }
                 >
                   <Select
-                    label="Operation"
+                    label={t("Operation")}
                     value={simAction}
                     onChange={(event) => setSimAction(event.target.value)}
                     options={[
-                      ["sim.pin", "Unlock SIM with PIN"],
-                      ["sim.enable-pin", "Enable PIN lock"],
-                      ["sim.disable-pin", "Disable PIN lock"],
-                      ["sim.change-pin", "Change PIN"],
-                      ["sim.puk", "Unblock with PUK"],
+                      ["sim.pin", t("Unlock SIM with PIN")],
+                      ["sim.enable-pin", t("Enable PIN lock")],
+                      ["sim.disable-pin", t("Disable PIN lock")],
+                      ["sim.change-pin", t("Change PIN")],
+                      ["sim.puk", t("Unblock with PUK")],
                     ]}
                   />
                   <Input
-                    label={simAction === "sim.puk" ? "New PIN" : "Current PIN"}
+                    label={
+                      simAction === "sim.puk" ? t("New PIN") : t("Current PIN")
+                    }
                     type="password"
                     required
                     minLength={4}
@@ -228,7 +244,7 @@ export default function Cellular() {
                   />
                   {simAction === "sim.change-pin" && (
                     <Input
-                      label="New PIN"
+                      label={t("New PIN")}
                       type="password"
                       required
                       minLength={4}
@@ -262,14 +278,18 @@ export default function Cellular() {
                   )}
                 </Form>
               </Card>
-              <Card title="Lock status">
+              <Card title={t("Lock status")}>
                 <KV
                   rows={[
-                    ["SIM ID", simID || "Not detected"],
-                    ["Unlock needed", unlockRequired(generic["unlock-required"])],
+                    [t("SIM ID"), simID || t("Not detected")],
                     [
-                      "Active locks",
-                      gpp["enabled-locks"]?.map(simLock).join(", ") || "None",
+                      t("Unlock needed"),
+                      unlockRequired(generic["unlock-required"]),
+                    ],
+                    [
+                      t("Active locks"),
+                      gpp["enabled-locks"]?.map(simLock).join(", ") ||
+                        t("None"),
                     ],
                     ...retries(generic["unlock-retries"]),
                   ]}

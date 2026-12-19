@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { getLang, t } from "./i18n";
 
 let csrfToken = "";
 export function setCSRF(token: string) {
@@ -23,7 +24,10 @@ export async function api<T = any>(
   if (!response.ok) {
     if (response.status === 401 && path !== "login")
       window.dispatchEvent(new Event("session-expired"));
-    throw new Error(result.error || `Request failed (${response.status})`);
+    throw new Error(
+      result.error ||
+        t("Request failed ({status})", { status: response.status }),
+    );
   }
   return result;
 }
@@ -35,7 +39,7 @@ export async function upload(path: string, file: File) {
     body: file,
   });
   const result = await response.json();
-  if (!response.ok) throw new Error(result.error || "Upload failed");
+  if (!response.ok) throw new Error(result.error || t("Upload failed"));
   return result;
 }
 
@@ -99,10 +103,13 @@ export const bytes = (value = 0) => {
   const unit = Math.min(Math.floor(Math.log(value) / Math.log(1024)), 4);
   return `${(value / 1024 ** unit).toFixed(unit ? 1 : 0)} ${["B", "KiB", "MiB", "GiB", "TiB"][unit]}`;
 };
-export const duration = (seconds = 0) => {
+export const duration = (seconds = 0, lang = getLang()) => {
   const days = Math.floor(seconds / 86400),
     hours = Math.floor((seconds % 86400) / 3600),
     minutes = Math.floor((seconds % 3600) / 60);
+  if (lang === "zh-CN") {
+    return `${days ? `${days}天 ` : ""}${hours}小时 ${minutes}分`;
+  }
   return `${days ? `${days}d ` : ""}${hours}h ${minutes}m`;
 };
 export const encode = encodeURIComponent;

@@ -8,6 +8,7 @@ import {
   Timer,
 } from "lucide-react";
 import { bytes, useData, type Job } from "../api";
+import { formatDateTime, useI18n } from "../i18n";
 import { useJobDetails, useOperation } from "../jobs";
 import {
   Badge,
@@ -45,6 +46,7 @@ function measurement(output: string, name: string) {
 }
 
 export default function Speedtest() {
+  const { t } = useI18n();
   const { data, error, reload } = useData<SpeedtestData>("speedtest", 2000);
   const { act } = useActions();
   const operation = useOperation("speedtest.run");
@@ -81,28 +83,34 @@ export default function Speedtest() {
       : output.includes("Measuring HTTPS latency")
         ? 0
         : -1;
-  const phaseLabels = ["Latency", "Download", "Upload"];
+  const phaseLabels = [t("Latency"), t("Download"), t("Upload")];
   const heading = running
     ? stage < 0
-      ? "Waiting for the device"
-      : `Measuring ${phaseLabels[stage].toLowerCase()}`
+      ? t("Waiting for the device")
+      : t(
+          stage === 0
+            ? "Measuring latency"
+            : stage === 1
+              ? "Measuring download"
+              : "Measuring upload",
+        )
     : failed
-      ? "Test could not complete"
+      ? t("Test could not complete")
       : job?.status === "success"
-        ? "Test complete"
-        : "Ready when you are";
+        ? t("Test complete")
+        : t("Ready when you are");
   return (
     <>
       <PageIntro
-        title="Speed test"
-        description="Measure download, upload and latency from the stick."
+        title={t("Speed test")}
+        description={t("Measure download, upload and latency from the stick.")}
       >
         <Refresh onClick={reload} />
       </PageIntro>
       <ErrorBox error={error || operation.error} />
       <Card
-        title="Device internet speed"
-        subtitle="Cloudflare, default route, one HTTPS connection"
+        title={t("Device internet speed")}
+        subtitle={t("Cloudflare, default route, one HTTPS connection")}
         actions={
           <Badge
             tone={
@@ -116,12 +124,12 @@ export default function Speedtest() {
             }
           >
             {running
-              ? "Testing"
+              ? t("Testing")
               : failed
-                ? "Failed"
+                ? t("Failed")
                 : job?.status === "success"
-                  ? "Completed"
-                  : "On demand"}
+                  ? t("Completed")
+                  : t("On demand")}
           </Badge>
         }
       >
@@ -134,10 +142,12 @@ export default function Speedtest() {
             <h3>{heading}</h3>
             <p>
               {running
-                ? "Results appear below. The test keeps running if you leave this page."
+                ? t(
+                    "Results appear below. The test keeps running if you leave this page.",
+                  )
                 : failed
-                  ? "See the error below. Your last good result is kept."
-                  : "Check download, upload and latency."}
+                  ? t("See the error below. Your last good result is kept.")
+                  : t("Check download, upload and latency.")}
             </p>
           </div>
           <button
@@ -147,7 +157,9 @@ export default function Speedtest() {
               act(
                 "speedtest.run",
                 {},
-                "Run a speed test? It uses up to 35 MiB through Cloudflare on the default route. Mobile data charges may apply.",
+                t(
+                  "Run a speed test? It uses up to 35 MiB through Cloudflare on the default route. Mobile data charges may apply.",
+                ),
               )
             }
           >
@@ -156,10 +168,10 @@ export default function Speedtest() {
             ) : (
               <Gauge size={16} />
             )}
-            {running ? "Test in progress…" : "Start speed test"}
+            {running ? t("Test in progress…") : t("Start speed test")}
           </button>
         </div>
-        <ol className="test-stages" aria-label="Speed test stages">
+        <ol className="test-stages" aria-label={t("Speed test stages")}>
           {phaseLabels.map((label, index) => {
             const complete = [latency, download, upload][index] !== undefined;
             const active = running && stage === index;
@@ -181,83 +193,86 @@ export default function Speedtest() {
                 {label}
                 <small>
                   {complete
-                    ? "Measured"
+                    ? t("Measured")
                     : active
-                      ? "Measuring…"
+                      ? t("Measuring…")
                       : failed
-                        ? "Not completed"
-                        : "Pending"}
+                        ? t("Not completed")
+                        : t("Pending")}
                 </small>
               </li>
             );
           })}
         </ol>
         <div className="speedtest-data-note">
-          Uses up to 35 MiB per test. May use mobile data.
+          {t("Uses up to 35 MiB per test. May use mobile data.")}
         </div>
       </Card>
       <ErrorBox
         error={
           details.error
-            ? `Cannot read live output: ${details.error}. The test may still be running.`
+            ? t(
+                "Cannot read live output: {error}. The test may still be running.",
+                { error: details.error },
+              )
             : ""
         }
       />
       {failed && (
         <Notice danger>
-          {data?.error || "The latest test did not complete."}
+          {data?.error || t("The latest test did not complete.")}
         </Notice>
       )}
       <div className="result-caption">
         <span>
           {running
-            ? "Current test, completed phases"
-            : "Last successful result"}
+            ? t("Current test, completed phases")
+            : t("Last successful result")}
         </span>
         <small>
           {running
-            ? "Updates after each phase"
+            ? t("Updates after each phase")
             : result
-              ? new Date(result.time).toLocaleString()
-              : "Run a test to see results"}
+              ? formatDateTime(result.time)
+              : t("Run a test to see results")}
         </small>
       </div>
       <div className="metrics-grid speedtest-metrics">
         {[
           {
-            label: "Download",
+            label: t("Download"),
             value: running ? download : result?.downloadMbps,
             unit: "Mbps",
-            detail: "Single HTTPS connection",
+            detail: t("Single HTTPS connection"),
             icon: ArrowDownLeft,
             hue: "blue",
           },
           {
-            label: "Upload",
+            label: t("Upload"),
             value: running ? upload : result?.uploadMbps,
             unit: "Mbps",
-            detail: "Streamed from the stick",
+            detail: t("Streamed from the stick"),
             icon: ArrowUpRight,
             hue: "teal",
           },
           {
-            label: "Latency",
+            label: t("Latency"),
             value: running ? latency : result?.latencyMS,
             unit: "ms",
-            detail: "Mean of 3 HTTPS round trips",
+            detail: t("Mean of 3 HTTPS round trips"),
             icon: Timer,
             hue: "amber",
           },
           {
-            label: "Payload transferred",
+            label: t("Payload transferred"),
             value:
               !running && result
                 ? bytes(result.downloadBytes + result.uploadBytes)
                 : undefined,
             unit: "",
             detail: running
-              ? "Total available after completion"
-              : "Excludes protocol overhead",
+              ? t("Total available after completion")
+              : t("Excludes protocol overhead"),
             icon: Gauge,
             hue: "violet",
           },
@@ -286,46 +301,62 @@ export default function Speedtest() {
       {job && (
         <details className="test-output" open={failed || undefined}>
           <summary>
-            {failed ? "Device error and test output" : "Device test output"}
+            {failed
+              ? t("Device error and test output")
+              : t("Device test output")}
           </summary>
           <Code>
             {output ||
-              "Waiting for the device. It may be queued behind another task."}
+              t(
+                "Waiting for the device. It may be queued behind another task.",
+              )}
           </Code>
         </details>
       )}
-      <Card title={running ? "Previous successful result" : "Test details"}>
+      <Card
+        title={running ? t("Previous successful result") : t("Test details")}
+      >
         <KV
           rows={[
             [
-              "Completed",
-              result
-                ? new Date(result.time).toLocaleString()
-                : "No test completed yet",
+              t("Completed"),
+              result ? formatDateTime(result.time) : t("No test completed yet"),
             ],
             ...(running && result
               ? [
                   [
-                    "Previous speeds",
-                    `${result.downloadMbps.toFixed(2)} Mbps down · ${result.uploadMbps.toFixed(2)} Mbps up · ${result.latencyMS.toFixed(1)} ms`,
+                    t("Previous speeds"),
+                    t("{down} Mbps down · {up} Mbps up · {lat} ms", {
+                      down: result.downloadMbps.toFixed(2),
+                      up: result.uploadMbps.toFixed(2),
+                      lat: result.latencyMS.toFixed(1),
+                    }),
                   ] as [string, string],
                 ]
               : []),
             [
-              "Provider",
+              t("Provider"),
               result?.provider || "Cloudflare, speed.cloudflare.com",
             ],
-            ["Route", "System default (Wi-Fi, cellular, Ethernet or VPN)"],
-            ["Method", "Fixed size HTTPS download and upload, one connection"],
+            [
+              t("Route"),
+              t("System default (Wi-Fi, cellular, Ethernet or VPN)"),
+            ],
+            [
+              t("Method"),
+              t("Fixed size HTTPS download and upload, one connection"),
+            ],
           ]}
         />
         <ul className="help-list muted">
           <li>
-            Results are estimates, not an Ookla or carrier line speed test.
+            {t(
+              "Results are estimates, not an Ookla or carrier line speed test.",
+            )}
           </li>
-          <li>Latency includes TLS setup on the first request.</li>
-          <li>Failed tests keep the previous good result.</li>
-          <li>Results are kept until the web service restarts.</li>
+          <li>{t("Latency includes TLS setup on the first request.")}</li>
+          <li>{t("Failed tests keep the previous good result.")}</li>
+          <li>{t("Results are kept until the web service restarts.")}</li>
         </ul>
       </Card>
     </>

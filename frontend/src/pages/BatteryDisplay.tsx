@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Battery, Monitor, Moon, Sun } from "lucide-react";
 import { useData } from "../api";
+import { useI18n } from "../i18n";
 import {
   Badge,
   Card,
@@ -61,6 +62,7 @@ const macros: [string, string][] = [
 ];
 
 export default function BatteryDisplay() {
+  const { t } = useI18n();
   const { data, error, reload } = useData<Hardware>("hardware", 3000);
   const [draft, setDraft] = useState<DeviceConfig | null>(null);
   const { act } = useActions();
@@ -75,13 +77,16 @@ export default function BatteryDisplay() {
     act(
       "hardware.screen",
       { operation },
-      "Change the LCD screen state? Linux and Wi-Fi keep running.",
+      t("Change the LCD screen state? Linux and Wi-Fi keep running."),
     );
+  const macroOptions: [string, string][] = macros.map(([v, l]) => [v, t(l)]);
   return (
     <>
       <PageIntro
-        title="Battery & display"
-        description="Battery readings, screen sleep and side-button macros."
+        title={t("Battery & display")}
+        description={t(
+          "Battery readings, screen sleep and side-button macros.",
+        )}
       >
         <Refresh onClick={reload} />
       </PageIntro>
@@ -89,12 +94,14 @@ export default function BatteryDisplay() {
       <div className="grid equal">
         <div className="stack">
           <Card
-            title="Battery"
-            subtitle="MF800H, Li-ion, 3.8 V nominal"
+            title={t("Battery")}
+            subtitle={t("MF800H, Li-ion, 3.8 V nominal")}
             actions={<Battery size={20} />}
           >
             {!battery?.available ? (
-              <Notice>Battery telemetry is unavailable on this device.</Notice>
+              <Notice>
+                {t("Battery telemetry is unavailable on this device.")}
+              </Notice>
             ) : (
               <>
                 <div className="hardware-voltage">
@@ -103,46 +110,51 @@ export default function BatteryDisplay() {
                 </div>
                 <KV
                   rows={[
-                    ["Battery health", battery.health || "Unknown"],
+                    [t("Battery health"), battery.health || t("Unknown")],
                     [
-                      "Design capacity",
+                      t("Design capacity"),
                       battery.design_capacity_mah == null
                         ? "—"
                         : `${battery.design_capacity_mah} mAh`,
                     ],
                     [
-                      "Design energy",
+                      t("Design energy"),
                       battery.design_energy_wh == null
                         ? "—"
                         : `${battery.design_energy_wh.toFixed(2)} Wh`,
                     ],
                     [
-                      "Cell maximum (label)",
+                      t("Cell maximum (label)"),
                       battery.design_max_voltage_v == null
                         ? "—"
                         : `${battery.design_max_voltage_v.toFixed(2)} V`,
                     ],
                     [
-                      "Kernel-reported status",
-                      battery.reported_status || "Unknown",
+                      t("Kernel-reported status"),
+                      battery.reported_status || t("Unknown"),
                     ],
                     [
-                      "Uncalibrated estimate",
+                      t("Uncalibrated estimate"),
                       battery.uncalibrated_capacity_percent == null
-                        ? "Unavailable"
-                        : `${battery.uncalibrated_capacity_percent}% (not validated)`,
+                        ? t("Unavailable")
+                        : t("{pct}% (not validated)", {
+                            pct: battery.uncalibrated_capacity_percent,
+                          }),
                     ],
                   ]}
                 />
                 <Notice>
-                  Charging is not managed by OpenStick.
+                  {t("Charging is not managed by OpenStick.")}
                   <ul className="help-list">
-                    <li>Voltage is the reliable reading.</li>
-                    <li>The percentage estimate is uncalibrated.</li>
-                    <li>Kernel status does not prove charge direction.</li>
+                    <li>{t("Voltage is the reliable reading.")}</li>
+                    <li>{t("The percentage estimate is uncalibrated.")}</li>
                     <li>
-                      No charger registers are written and no charge limit is
-                      set.
+                      {t("Kernel status does not prove charge direction.")}
+                    </li>
+                    <li>
+                      {t(
+                        "No charger registers are written and no charge limit is set.",
+                      )}
                     </li>
                   </ul>
                 </Notice>
@@ -150,8 +162,8 @@ export default function BatteryDisplay() {
             )}
           </Card>
           <Card
-            title="Display"
-            subtitle="128 × 128 GC9107"
+            title={t("Display")}
+            subtitle={t("128 × 128 GC9107")}
             actions={<Monitor size={20} />}
           >
             <ErrorBox error={device?.error} />
@@ -159,19 +171,19 @@ export default function BatteryDisplay() {
               <KV
                 rows={[
                   [
-                    "Screen",
+                    t("Screen"),
                     <Badge tone={state.awake ? "green" : "neutral"}>
-                      {state.awake ? "Awake" : "Sleeping"}
+                      {state.awake ? t("Awake") : t("Sleeping")}
                     </Badge>,
                   ],
-                  ["Status page", state.page],
+                  [t("Status page"), state.page],
                   [
-                    "Sleep countdown",
+                    t("Sleep countdown"),
                     state.sleep_in_seconds == null
-                      ? "Off / already asleep"
-                      : `${state.sleep_in_seconds} seconds`,
+                      ? t("Off / already asleep")
+                      : t("{sec} seconds", { sec: state.sleep_in_seconds }),
                   ],
-                  ["Daemon", "openstick-device.service"],
+                  [t("Daemon"), "openstick-device.service"],
                 ]}
               />
             )}
@@ -181,42 +193,45 @@ export default function BatteryDisplay() {
                 onClick={() => screenAction("wake")}
               >
                 <Sun size={15} />
-                Wake
+                {t("Wake")}
               </button>
               <button
                 disabled={!device?.available}
                 onClick={() => screenAction("sleep")}
               >
                 <Moon size={15} />
-                Sleep
+                {t("Sleep")}
               </button>
               <button
                 disabled={!device?.available}
                 onClick={() => screenAction("next_page")}
               >
-                Next page
+                {t("Next page")}
               </button>
             </div>
             <ul className="help-list muted">
               <li>
-                Sleep turns off the LCD and backlight. Linux keeps running.
+                {t(
+                  "Sleep turns off the LCD and backlight. Linux keeps running.",
+                )}
               </li>
-              <li>Opening this page does not wake the screen.</li>
+              <li>{t("Opening this page does not wake the screen.")}</li>
               <li>
-                Pages: overview, ISP, transfers, clients, Wi-Fi QR, network,
-                battery.
+                {t(
+                  "Pages: overview, ISP, transfers, clients, Wi-Fi QR, network, battery.",
+                )}
               </li>
             </ul>
           </Card>
         </div>
         <div className="stack">
           <Card
-            title="Screen sleep & button macros"
-            subtitle="Saved on the device"
+            title={t("Screen sleep & button macros")}
+            subtitle={t("Saved on the device")}
           >
             {config && (
               <Form
-                submit="Save hardware settings"
+                submit={t("Save hardware settings")}
                 onSubmit={() =>
                   act(
                     "hardware.configure",
@@ -226,12 +241,12 @@ export default function BatteryDisplay() {
                       single_click: config.single_click,
                       double_click: config.double_click,
                     },
-                    "Save the screen timeout and button macros?",
+                    t("Save the screen timeout and button macros?"),
                   )
                 }
               >
                 <Input
-                  label="Screen timeout (seconds, 0 = never)"
+                  label={t("Screen timeout (seconds, 0 = never)")}
                   type="number"
                   min={0}
                   max={86400}
@@ -242,19 +257,19 @@ export default function BatteryDisplay() {
                   }
                 />
                 <Select
-                  label="Single-click macro"
-                  options={macros}
+                  label={t("Single-click macro")}
+                  options={macroOptions}
                   value={config.single_click}
                   onChange={(e) => update({ single_click: e.target.value })}
                 />
                 <Select
-                  label="Double-click macro"
-                  options={macros}
+                  label={t("Double-click macro")}
+                  options={macroOptions}
                   value={config.double_click}
                   onChange={(e) => update({ double_click: e.target.value })}
                 />
                 <Input
-                  label="Double-click window (milliseconds)"
+                  label={t("Double-click window (milliseconds)")}
                   type="number"
                   min={200}
                   max={800}
@@ -266,58 +281,71 @@ export default function BatteryDisplay() {
                 />
               </Form>
             )}
-            <p className="muted">Button gestures:</p>
+            <p className="muted">{t("Button gestures:")}</p>
             <ul className="help-list muted">
-              <li>A single click waits for the double-click window.</li>
-              <li>A double click does not also run the single-click macro.</li>
-              <li>Long holds do not run macros.</li>
+              <li>{t("A single click waits for the double-click window.")}</li>
               <li>
-                Hold about 1.2 seconds, then release to open the power-off
-                prompt.
+                {t("A double click does not also run the single-click macro.")}
+              </li>
+              <li>{t("Long holds do not run macros.")}</li>
+              <li>
+                {t(
+                  "Hold about 1.2 seconds, then release to open the power-off prompt.",
+                )}
               </li>
               <li>
-                In the prompt, double-click to confirm or single-click to
-                cancel. It cancels after 10 seconds.
+                {t(
+                  "In the prompt, double-click to confirm or single-click to cancel. It cancels after 10 seconds.",
+                )}
               </li>
-              <li>The hardware forced long-hold action is unchanged.</li>
+              <li>{t("The hardware forced long-hold action is unchanged.")}</li>
             </ul>
             <Notice>
-              Custom macros run as root.
+              {t("Custom macros run as root.")}
               <ul className="help-list">
                 <li>
-                  Create <code>/etc/openstick-device/macros/single-click</code>{" "}
-                  and <code>/etc/openstick-device/macros/double-click</code>.
+                  {t("Create {a} and {b}.", {
+                    a: "/etc/openstick-device/macros/single-click",
+                    b: "/etc/openstick-device/macros/double-click",
+                  })}
                 </li>
                 <li>
-                  Create them over SSH or the file editor, owned by root, mode
-                  0700.
+                  {t(
+                    "Create them over SSH or the file editor, owned by root, mode 0700.",
+                  )}
                 </li>
                 <li>
-                  Each runs alone, without shell interpolation, with a 10 second
-                  limit.
+                  {t(
+                    "Each runs alone, without shell interpolation, with a 10 second limit.",
+                  )}
                 </li>
               </ul>
             </Notice>
           </Card>
-          <Card title="Side-button diagnostics">
+          <Card title={t("Side-button diagnostics")}>
             <ErrorBox error={state?.button_error || state?.last_macro_error} />
             <KV
               rows={[
                 [
-                  "Power key",
-                  state?.button_available ? state.input_device : "Unavailable",
+                  t("Power key"),
+                  state?.button_available
+                    ? state.input_device
+                    : t("Unavailable"),
                 ],
                 [
-                  "Last gesture",
-                  state?.last_gesture.replaceAll("_", " ") || "None yet",
+                  t("Last gesture"),
+                  state?.last_gesture.replaceAll("_", " ") || t("None yet"),
                 ],
-                ["Single-clicks", state?.clicks.single_click ?? "—"],
-                ["Double-clicks", state?.clicks.double_click ?? "—"],
-                ["Custom macro", state?.macro_running ? "Running" : "Idle"],
+                [t("Single-clicks"), state?.clicks.single_click ?? "—"],
+                [t("Double-clicks"), state?.clicks.double_click ?? "—"],
+                [
+                  t("Custom macro"),
+                  state?.macro_running ? t("Running") : t("Idle"),
+                ],
               ]}
             />
             <p className="muted">
-              Counters reset when the device daemon restarts.
+              {t("Counters reset when the device daemon restarts.")}
             </p>
           </Card>
         </div>

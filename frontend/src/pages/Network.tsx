@@ -1,7 +1,14 @@
 import { useState } from "react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { api, bytes, encode, type Profile, useData } from "../api";
-import { connectionType, connectionTypes, inUse, linkState, neighborState } from "../labels";
+import { useI18n } from "../i18n";
+import {
+  connectionType,
+  connectionTypes,
+  inUse,
+  linkState,
+  neighborState,
+} from "../labels";
 import {
   Badge,
   Card,
@@ -84,6 +91,7 @@ export function ProfileEditor({
   profile: Profile;
   onClose: () => void;
 }) {
+  const { t } = useI18n();
   const { data, error } = useData<Record<string, string>>(
     `profile?uuid=${encode(profile.uuid)}`,
   );
@@ -99,14 +107,22 @@ export function ProfileEditor({
   ];
   const [tab, setTab] = useState(groups[0]);
   return (
-    <Modal wide title={`Edit connection · ${profile.name}`} onClose={onClose}>
+    <Modal
+      wide
+      title={t("Edit connection · {name}", { name: profile.name })}
+      onClose={onClose}
+    >
       <ErrorBox error={error} />
       <Notice>
-        Changing the USB address or current uplink can disconnect this page.
+        {t(
+          "Changing the USB address or current uplink can disconnect this page.",
+        )}
         <ul className="help-list">
-          <li>Only edited fields are saved.</li>
-          <li>Reconnect the profile to apply changes.</li>
-          <li>Secrets are never shown. Leave them blank to keep them.</li>
+          <li>{t("Only edited fields are saved.")}</li>
+          <li>{t("Reconnect the profile to apply changes.")}</li>
+          <li>
+            {t("Secrets are never shown. Leave them blank to keep them.")}
+          </li>
         </ul>
       </Notice>
       <Tabs value={tab} onChange={setTab} items={groups} />
@@ -116,7 +132,9 @@ export function ProfileEditor({
             act(
               "profile.save",
               { uuid: profile.uuid, ...changes },
-              "Save these connection settings? They survive reboots. Reconnect the profile to apply them.",
+              t(
+                "Save these connection settings? They survive reboots. Reconnect the profile to apply them.",
+              ),
             )
           }
         >
@@ -134,9 +152,11 @@ export function ProfileEditor({
                       <input
                         type="checkbox"
                         checked={value === "yes"}
-                        onChange={(event) => update(event.target.checked ? "yes" : "no")}
+                        onChange={(event) =>
+                          update(event.target.checked ? "yes" : "no")
+                        }
                       />
-                      {value === "yes" ? "On" : "Off"}
+                      {value === "yes" ? t("On") : t("Off")}
                     </label>
                   </Field>
                 );
@@ -149,7 +169,9 @@ export function ProfileEditor({
                     hint={meta.hint}
                     value={value}
                     onChange={(event) => update(event.target.value)}
-                    options={known ? meta.options : [[value, value], ...meta.options]}
+                    options={
+                      known ? meta.options : [[value, value], ...meta.options]
+                    }
                   />
                 );
               }
@@ -159,15 +181,24 @@ export function ProfileEditor({
                   key={property}
                   label={meta.label}
                   hint={meta.hint}
-                  type={secret ? "password" : meta.kind === "number" ? "number" : "text"}
+                  type={
+                    secret
+                      ? "password"
+                      : meta.kind === "number"
+                        ? "number"
+                        : "text"
+                  }
                   value={secret && !(property in changes) ? "" : value}
-                  placeholder={secret ? "Leave blank to keep the saved one" : meta.placeholder}
+                  placeholder={
+                    secret
+                      ? t("Leave blank to keep the saved one")
+                      : meta.placeholder
+                  }
                   onChange={(event) => update(event.target.value)}
                 />
               );
             })}
           </div>
-
         </Form>
       ) : (
         <Loading />
@@ -177,6 +208,7 @@ export function ProfileEditor({
 }
 
 export default function Network() {
+  const { t, tc } = useI18n();
   const { data, error, reload } = useData("network", 15000);
   const { act } = useActions();
   const [tab, setTab] = useState("Connections"),
@@ -201,8 +233,8 @@ export default function Network() {
   return (
     <>
       <PageIntro
-        title="Network"
-        description="Connections, interfaces, routes, DHCP and DNS."
+        title={t("Network")}
+        description={t("Connections, interfaces, routes, DHCP and DNS.")}
       >
         <Refresh onClick={reload} />
       </PageIntro>
@@ -218,12 +250,12 @@ export default function Network() {
         <>
           {tab === "Connections" && (
             <Card
-              title="Connection profiles"
-              subtitle="Managed by NetworkManager"
+              title={t("Connection profiles")}
+              subtitle={t("Managed by NetworkManager")}
               actions={
                 <button className="primary" onClick={() => setCreating(true)}>
                   <Plus size={14} />
-                  New connection
+                  {t("New connection")}
                 </button>
               }
             >
@@ -231,11 +263,11 @@ export default function Network() {
                 <table>
                   <thead>
                     <tr>
-                      <th>Connection</th>
-                      <th>Type</th>
-                      <th>Interface</th>
-                      <th>Autoconnect</th>
-                      <th>Actions</th>
+                      <th>{t("Connection")}</th>
+                      <th>{t("Type")}</th>
+                      <th>{t("Interface")}</th>
+                      <th>{t("Autoconnect")}</th>
+                      <th>{t("Actions")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -245,9 +277,7 @@ export default function Network() {
                           <strong>{profile.name}</strong>
                           <small>{profile.uuid}</small>
                         </td>
-                        <td>
-                          {connectionType(profile.type)}
-                        </td>
+                        <td>{connectionType(profile.type)}</td>
                         <td>{profile.device || "—"}</td>
                         <td>
                           <Badge
@@ -263,33 +293,54 @@ export default function Network() {
                         <td>
                           <div className="inline-actions">
                             <button
-                              title="Edit profile"
+                              title={t("Edit profile")}
                               onClick={() => setEditing(profile)}
                             >
                               <Pencil size={13} />
-                              Edit
+                              {t("Edit")}
                             </button>
                             <button
-                              onClick={() =>
+                              onClick={() => {
+                                const parts = [
+                                  t(
+                                    profile.device
+                                      ? "Disconnect {name}?"
+                                      : "Activate {name}?",
+                                    { name: profile.name },
+                                  ),
+                                  t("This can end your current connection."),
+                                  ...(profile.type.includes("wireless")
+                                    ? [
+                                        t(
+                                          profile.device
+                                            ? "It stays disconnected after reboot."
+                                            : "It is preferred after reboot.",
+                                        ),
+                                      ]
+                                    : []),
+                                  t("Use USB for Wi-Fi changes."),
+                                ];
                                 act(
                                   profile.device
                                     ? "profile.down"
                                     : "profile.up",
                                   { uuid: profile.uuid },
-                                  `${profile.device ? "Disconnect" : "Activate"} ${profile.name}? This can end your current connection. ${profile.type.includes("wireless") ? (profile.device ? "It stays disconnected after reboot. " : "It is preferred after reboot. ") : ""}Use USB for Wi-Fi changes.`,
-                                )
-                              }
+                                  parts.join(" "),
+                                );
+                              }}
                             >
-                              {profile.device ? "Disconnect" : "Connect"}
+                              {profile.device ? t("Disconnect") : t("Connect")}
                             </button>
                             <button
                               className="icon-button danger-text"
-                              title="Delete profile"
+                              title={t("Delete profile")}
                               onClick={() =>
                                 act(
                                   "profile.delete",
                                   { uuid: profile.uuid },
-                                  `Permanently delete ${profile.name}?`,
+                                  t("Permanently delete {name}?", {
+                                    name: profile.name,
+                                  }),
                                 )
                               }
                             >
@@ -314,7 +365,10 @@ export default function Network() {
                   actions={
                     <Badge
                       tone={
-                        linkState(iface.operstate, !!iface.addr_info?.length) === "Up"
+                        linkState(
+                          iface.operstate,
+                          !!iface.addr_info?.length,
+                        ) === t("Up")
                           ? "green"
                           : "neutral"
                       }
@@ -346,8 +400,8 @@ export default function Network() {
                           .join(", "),
                       ],
                       ["MTU", iface.mtu],
-                      ["Received", bytes(iface.stats64?.rx?.bytes)],
-                      ["Transmitted", bytes(iface.stats64?.tx?.bytes)],
+                      [t("Received"), bytes(iface.stats64?.rx?.bytes)],
+                      [t("Transmitted"), bytes(iface.stats64?.tx?.bytes)],
                     ]}
                   />
                 </Card>
@@ -357,26 +411,32 @@ export default function Network() {
           {tab === "Routing" && (
             <>
               <Notice>
-                Changing the default route or forwarding can cut your access.
+                {t(
+                  "Changing the default route or forwarding can cut your access.",
+                )}
                 <ul className="help-list">
-                  <li>Live route changes are lost on reboot.</li>
+                  <li>{t("Live route changes are lost on reboot.")}</li>
                   <li>
-                    For persistent routes, edit ipv4.routes or ipv6.routes on a
-                    connection.
+                    {t(
+                      "For persistent routes, edit ipv4.routes or ipv6.routes on a connection.",
+                    )}
                   </li>
                 </ul>
               </Notice>
               <div className="grid two-one">
-                <Card title="Routing table" subtitle="IPv4, all tables">
+                <Card
+                  title={t("Routing table")}
+                  subtitle={t("IPv4, all tables")}
+                >
                   <div className="table-wrap">
                     <table>
                       <thead>
                         <tr>
-                          <th>Destination</th>
-                          <th>Gateway</th>
-                          <th>Device</th>
-                          <th>Metric</th>
-                          <th>Table</th>
+                          <th>{t("Destination")}</th>
+                          <th>{t("Gateway")}</th>
+                          <th>{t("Device")}</th>
+                          <th>{t("Metric")}</th>
+                          <th>{t("Table")}</th>
                           <th />
                         </tr>
                       </thead>
@@ -384,7 +444,7 @@ export default function Network() {
                         {data.routes?.map((entry: any, index: number) => (
                           <tr key={index}>
                             <td>{entry.dst || "default"}</td>
-                            <td>{entry.gateway || "On-link"}</td>
+                            <td>{entry.gateway || t("On-link")}</td>
                             <td>{entry.dev}</td>
                             <td>{entry.metric ?? "—"}</td>
                             <td>{entry.table || "main"}</td>
@@ -392,7 +452,7 @@ export default function Network() {
                               {!entry.table && (
                                 <button
                                   className="icon-button danger-text"
-                                  title="Delete route"
+                                  title={t("Delete route")}
                                   onClick={() =>
                                     act(
                                       "route.delete",
@@ -402,7 +462,9 @@ export default function Network() {
                                         interface: entry.dev,
                                         metric: String(entry.metric || ""),
                                       },
-                                      "Delete this live route? Deleting the management route can disconnect this page.",
+                                      t(
+                                        "Delete this live route? Deleting the management route can disconnect this page.",
+                                      ),
                                     )
                                   }
                                 >
@@ -415,22 +477,24 @@ export default function Network() {
                       </tbody>
                     </table>
                   </div>
-                  <h3 className="section-label">IPv6 routes</h3>
+                  <h3 className="section-label">{t("IPv6 routes")}</h3>
                   <div className="table-wrap">
                     <table>
                       <thead>
                         <tr>
-                          <th>Destination</th>
-                          <th>Via</th>
-                          <th>Interface</th>
-                          <th>Priority</th>
+                          <th>{t("Destination")}</th>
+                          <th>{t("Via")}</th>
+                          <th>{t("Interface")}</th>
+                          <th>{t("Priority")}</th>
                         </tr>
                       </thead>
                       <tbody>
                         {(data.routes6 || []).map((r: any, i: number) => (
                           <tr key={i}>
-                            <td className="mono">{r.dst === "default" ? "Default route" : r.dst}</td>
-                            <td className="mono">{r.gateway || "Direct"}</td>
+                            <td className="mono">
+                              {r.dst === "default" ? t("Default route") : r.dst}
+                            </td>
+                            <td className="mono">{r.gateway || t("Direct")}</td>
                             <td>{r.dev}</td>
                             <td>{r.metric ?? ""}</td>
                           </tr>
@@ -440,9 +504,9 @@ export default function Network() {
                   </div>
                 </Card>
                 <div className="stack">
-                  <Card title="Add live route">
+                  <Card title={t("Add live route")}>
                     <Form
-                      submit="Add route"
+                      submit={t("Add route")}
                       onSubmit={() => act("route.add", route)}
                     >
                       {Object.entries(route)
@@ -452,10 +516,10 @@ export default function Network() {
                             key={key}
                             label={
                               {
-                                destination: "Destination network",
-                                gateway: "Via (gateway)",
-                                interface: "Interface",
-                                metric: "Priority (lower wins)",
+                                destination: t("Destination network"),
+                                gateway: t("Via (gateway)"),
+                                interface: t("Interface"),
+                                metric: t("Priority (lower wins)"),
                               }[key] || key
                             }
                             value={value}
@@ -471,7 +535,7 @@ export default function Network() {
                           />
                         ))}
                       <Select
-                        label="Address family"
+                        label={t("Address family")}
                         options={[
                           ["no", "IPv4"],
                           ["yes", "IPv6"],
@@ -486,25 +550,28 @@ export default function Network() {
                       />
                     </Form>
                   </Card>
-                  <Card title="IP forwarding">
+                  <Card title={t("IP forwarding")}>
                     <p className="muted">
-                      Current IPv4 state:{" "}
+                      {t("Current IPv4 state:")}{" "}
                       <strong>
-                        {data.forwarding === "1" ? "Enabled" : "Disabled"}
+                        {data.forwarding === "1" ? t("Enabled") : t("Disabled")}
                       </strong>
-                      . Shared profiles handle their own NAT.
+                      . {t("Shared profiles handle their own NAT.")}
                     </p>
                     <button
                       onClick={() =>
                         act(
                           "forwarding",
                           { value: data.forwarding === "1" ? "0" : "1" },
-                          "Change IP forwarding? Turning it off can break tethering and VPN routing.",
+                          t(
+                            "Change IP forwarding? Turning it off can break tethering and VPN routing.",
+                          ),
                         )
                       }
                     >
-                      {data.forwarding === "1" ? "Disable" : "Enable"}{" "}
-                      forwarding
+                      {data.forwarding === "1"
+                        ? t("Disable forwarding")
+                        : t("Enable forwarding")}
                     </button>
                   </Card>
                 </div>
@@ -514,16 +581,16 @@ export default function Network() {
           {tab === "Clients & DNS" && (
             <div className="grid equal">
               <Card
-                title="DHCP leases"
-                subtitle="From NetworkManager and dnsmasq"
+                title={t("DHCP leases")}
+                subtitle={t("From NetworkManager and dnsmasq")}
               >
                 {data.leases?.length ? (
                   <div className="table-wrap">
                     <table>
                       <thead>
                         <tr>
-                          <th>Client</th>
-                          <th>IP address</th>
+                          <th>{t("Client")}</th>
+                          <th>{t("IP address")}</th>
                           <th>MAC</th>
                         </tr>
                       </thead>
@@ -539,17 +606,19 @@ export default function Network() {
                     </table>
                   </div>
                 ) : (
-                  <Empty>No DHCP leases found.</Empty>
+                  <Empty>{t("No DHCP leases found.")}</Empty>
                 )}
-                <h3 className="section-label">Devices seen on the network</h3>
+                <h3 className="section-label">
+                  {t("Devices seen on the network")}
+                </h3>
                 <div className="table-wrap">
                   <table>
                     <thead>
                       <tr>
-                        <th>Address</th>
-                        <th>Hardware address</th>
-                        <th>Interface</th>
-                        <th>State</th>
+                        <th>{t("Address")}</th>
+                        <th>{t("Hardware address")}</th>
+                        <th>{t("Interface")}</th>
+                        <th>{t("State")}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -567,18 +636,26 @@ export default function Network() {
                   </table>
                 </div>
               </Card>
-              <Card title="DNS resolver" subtitle="Set DNS per connection">
+              <Card
+                title={t("DNS resolver")}
+                subtitle={t("Set DNS per connection")}
+              >
                 <Code>{data.dns}</Code>
                 <Notice>
-                  To use your own DNS servers, edit a connection and set "IPv4
-                  DNS servers" and "Use only the DNS servers above".
+                  {t(
+                    'To use your own DNS servers, edit a connection and set "IPv4 DNS servers" and "Use only the DNS servers above".',
+                  )}
                   <ul className="help-list">
-                    <li>Shared profiles already provide DHCP, DNS and NAT.</li>
-                    <li>A second global dnsmasq can conflict on port 53.</li>
+                    <li>
+                      {t("Shared profiles already provide DHCP, DNS and NAT.")}
+                    </li>
+                    <li>
+                      {t("A second global dnsmasq can conflict on port 53.")}
+                    </li>
                   </ul>
                 </Notice>
                 <button onClick={() => setTab("Connections")}>
-                  Edit connection DNS
+                  {t("Edit connection DNS")}
                   <Pencil size={14} />
                 </button>
               </Card>
@@ -597,12 +674,12 @@ export default function Network() {
       )}{" "}
       {creating && (
         <Modal
-          title="New connection profile"
+          title={t("New connection profile")}
           onClose={() => setCreating(false)}
         >
           <Form onSubmit={() => act("profile.create", connection)}>
             <Input
-              label="Name"
+              label={tc("Name_col", "Name")}
               value={connection.name}
               required
               onChange={(event) =>
@@ -610,15 +687,18 @@ export default function Network() {
               }
             />
             <Select
-              label="Type"
+              label={t("Type")}
               value={connection.type}
-              options={connectionTypes}
+              options={connectionTypes.map(([value, label]) => [
+                value,
+                t(label),
+              ])}
               onChange={(event) =>
                 setConnection((old) => ({ ...old, type: event.target.value }))
               }
             />
             <Input
-              label="Interface"
+              label={t("Interface")}
               value={connection.interface}
               required
               onChange={(event) =>
@@ -649,7 +729,7 @@ export default function Network() {
             {connection.type === "vlan" && (
               <>
                 <Input
-                  label="Parent interface"
+                  label={t("Parent interface")}
                   value={connection.parent}
                   onChange={(event) =>
                     setConnection((old) => ({
@@ -659,7 +739,7 @@ export default function Network() {
                   }
                 />
                 <Input
-                  label="VLAN ID"
+                  label={t("VLAN ID")}
                   value={connection.vlan}
                   onChange={(event) =>
                     setConnection((old) => ({

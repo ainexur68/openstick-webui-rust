@@ -1,8 +1,16 @@
 import { useState } from "react";
-import { Cpu, Eye, EyeOff, RadioTower, Signal, SmartphoneNfc } from "lucide-react";
-import { Badge, Card, Empty, KV } from "../../components";
 import {
-  gradeNames,
+  Cpu,
+  Eye,
+  EyeOff,
+  RadioTower,
+  Signal,
+  SmartphoneNfc,
+} from "lucide-react";
+import { Badge, Card, Empty, KV } from "../../components";
+import { useI18n } from "../../i18n";
+import {
+  gradeLabel,
   gradeTone,
   mask,
   metrics,
@@ -16,6 +24,7 @@ const mm = (v: unknown) => (typeof v === "string" && v !== "--" ? v : "");
 const toneBadge = { ok: "green", warn: "amber", danger: "red" } as const;
 
 function Secret({ value }: { value: string }) {
+  const { t } = useI18n();
   const [shown, setShown] = useState(false);
   if (!value) return null;
   return (
@@ -23,7 +32,7 @@ function Secret({ value }: { value: string }) {
       <span className="mono">{shown ? value : mask(value)}</span>
       <button
         className="icon-button"
-        aria-label={shown ? "Hide" : "Show"}
+        aria-label={shown ? t("Hide") : t("Show")}
         onClick={() => setShown(!shown)}
       >
         {shown ? <EyeOff size={14} /> : <Eye size={14} />}
@@ -46,8 +55,13 @@ export default function StatusTab({
   modemAct,
 }: {
   entry: any;
-  modemAct: (action: string, params?: Record<string, string>, warning?: string) => void;
+  modemAct: (
+    action: string,
+    params?: Record<string, string>,
+    warning?: string,
+  ) => void;
 }) {
+  const { t, tc } = useI18n();
   const modem = entry.data?.modem || {};
   const generic = modem.generic || {};
   const gpp = modem["3gpp"] || {};
@@ -63,23 +77,32 @@ export default function StatusTab({
   // The data session runs on a "default" bearer; the initial EPS bearer is
   // only the LTE attach context the network picks.
   const bearers: Record<string, string>[] = entry.bearers || [];
-  const data = bearers.find((b) => b.connected === "yes" && b.type !== "default-attach") || bearers[0];
+  const data =
+    bearers.find((b) => b.connected === "yes" && b.type !== "default-attach") ||
+    bearers[0];
   const attachAPN = mm(gpp.eps?.["initial-bearer"]?.settings?.apn);
   const owns = generic["own-numbers"];
   const ownNumber = mm(Array.isArray(owns) ? owns[0] : owns);
-  const vendor = /^\d?$/.test(mm(generic.manufacturer)) ? "" : mm(generic.manufacturer);
+  const vendor = /^\d?$/.test(mm(generic.manufacturer))
+    ? ""
+    : mm(generic.manufacturer);
   return (
     <div className="grid equal">
       <Card
-        title="Signal"
+        title={t("Signal")}
         subtitle={
           signal.tech
-            ? `${techLabel[signal.tech] || signal.tech}, updates every ${signal.rate || 10} s`
-            : "Extended metrics"
+            ? t("{tech}, updates every {rate} s", {
+                tech: techLabel[signal.tech] || signal.tech,
+                rate: signal.rate || 10,
+              })
+            : t("Extended metrics")
         }
         actions={
           grade ? (
-            <Badge tone={toneBadge[gradeTone(grade)]}>{gradeNames[grade]}</Badge>
+            <Badge tone={toneBadge[gradeTone(grade)]}>
+              {gradeLabel(grade)}
+            </Badge>
           ) : undefined
         }
       >
@@ -94,7 +117,10 @@ export default function StatusTab({
                 <span className="mono signal-value">
                   {m.value.toFixed(m.value % 1 ? 1 : 0)} {m.unit}
                 </span>
-                <span className={`bars ${gradeTone(m.grade)}`} aria-label={gradeNames[m.grade]}>
+                <span
+                  className={`bars ${gradeTone(m.grade)}`}
+                  aria-label={gradeLabel(m.grade)}
+                >
                   {[1, 2, 3, 4].map((step) => (
                     <i key={step} className={step <= m.grade ? "on" : ""} />
                   ))}
@@ -102,101 +128,176 @@ export default function StatusTab({
               </div>
             ))}
             <p className="muted signal-note">
-              ModemManager reports {generic["signal-quality"]?.value ?? "?"}% quality. The
-              grade above uses RSRP, RSRQ and SNR, which decide real throughput.
+              {t(
+                "ModemManager reports {pct}% quality. The grade above uses RSRP, RSRQ and SNR, which decide real throughput.",
+                { pct: generic["signal-quality"]?.value ?? "?" },
+              )}
             </p>
           </div>
         ) : (
           <Empty>
             {signal.rate
-              ? "The modem has not reported signal values yet."
-              : "Starting signal polling. Values appear within 10 seconds."}
+              ? t("The modem has not reported signal values yet.")
+              : t("Starting signal polling. Values appear within 10 seconds.")}
           </Empty>
         )}
       </Card>
       <Card
-        title="Connection"
-        subtitle={mm(gpp["operator-name"]) || "Mobile network"}
+        title={t("Connection")}
+        subtitle={mm(gpp["operator-name"]) || t("Mobile network")}
         actions={
-          <Badge tone={generic.state === "connected" ? "green" : generic.state === "failed" ? "red" : "amber"}>
+          <Badge
+            tone={
+              generic.state === "connected"
+                ? "green"
+                : generic.state === "failed"
+                  ? "red"
+                  : "amber"
+            }
+          >
             {generic.state || "unknown"}
           </Badge>
         }
       >
         <KV
-          rows={[
-            ["Network", [mm(gpp["operator-name"]), mm(gpp["operator-code"])].filter(Boolean).join(" · ")],
-            ["Registration", registration[gpp["registration-state"]] || mm(gpp["registration-state"])],
-            ["Technology", techLabel[tech] || tech.toUpperCase()],
-            ["Network mode", mode.allowed.length ? modeLabel(mode) : ""],
-            ["Data", mm(gpp["packet-service-state"]) === "attached" ? "Attached" : "Detached"],
-            ["APN", data?.apn || ""],
-            ["IP address", data?.ipv4 || data?.ipv6 || ""],
-            ["Carrier DNS", data?.dns || ""],
-            ...(attachAPN && attachAPN !== data?.apn
-              ? ([["Attach APN", <span title="Set by the network for LTE registration. Data uses the APN above.">{attachAPN} (network)</span>]] as [string, React.ReactNode][])
-              : []),
-          ].filter(([, value]) => value) as [string, React.ReactNode][]}
+          rows={
+            [
+              [
+                t("Network"),
+                [mm(gpp["operator-name"]), mm(gpp["operator-code"])]
+                  .filter(Boolean)
+                  .join(" · "),
+              ],
+              [
+                t("Registration"),
+                registration[gpp["registration-state"]]
+                  ? t(registration[gpp["registration-state"]])
+                  : mm(gpp["registration-state"]),
+              ],
+              [t("Technology"), techLabel[tech] || tech.toUpperCase()],
+              [t("Network mode"), mode.allowed.length ? modeLabel(mode) : ""],
+              [
+                t("Data"),
+                mm(gpp["packet-service-state"]) === "attached"
+                  ? t("Attached")
+                  : t("Detached"),
+              ],
+              ["APN", data?.apn || ""],
+              [t("IP address"), data?.ipv4 || data?.ipv6 || ""],
+              [t("Carrier DNS"), data?.dns || ""],
+              ...(attachAPN && attachAPN !== data?.apn
+                ? ([
+                    [
+                      t("Attach APN"),
+                      <span
+                        title={t(
+                          "Set by the network for LTE registration. Data uses the APN above.",
+                        )}
+                      >
+                        {t("{apn} (network)", { apn: attachAPN })}
+                      </span>,
+                    ],
+                  ] as [string, React.ReactNode][])
+                : []),
+            ].filter(([, value]) => value) as [string, React.ReactNode][]
+          }
         />
       </Card>
       <Card
-        title="SIM"
-        subtitle={mm(sim["operator-name"]) || (sim["operator-code"] ? `Issued by ${sim["operator-code"]}` : "")}
+        title={t("SIM")}
+        subtitle={
+          mm(sim["operator-name"]) ||
+          (sim["operator-code"]
+            ? t("Issued by {code}", { code: sim["operator-code"] })
+            : "")
+        }
         actions={
           entry.sim ? (
             <Badge tone={sim.active === "yes" ? "green" : "amber"}>
-              {sim.active === "yes" ? "Active" : "Inactive"}
+              {sim.active === "yes"
+                ? tc("Active_sim", "Active")
+                : t("Inactive")}
             </Badge>
           ) : undefined
         }
       >
         {entry.sim ? (
           <KV
-            rows={[
-              ["Phone number", ownNumber],
-              ["Issuer code", mm(sim["operator-code"])],
-              ["ICCID", <Secret value={mm(sim.iccid)} />],
-              ["IMSI", <Secret value={mm(sim.imsi)} />],
+            rows={
               [
-                "PIN attempts left",
-                retry("sim-pin") ? `${retry("sim-pin")} PIN, ${retry("sim-puk") ?? "?"} PUK` : "",
-              ],
-              ["Type", mm(sim["sim-type"]) || mm(sim["esim-status"])],
-            ].filter(([, value]) => value) as [string, React.ReactNode][]}
+                [t("Phone number"), ownNumber],
+                [t("Issuer code"), mm(sim["operator-code"])],
+                ["ICCID", <Secret value={mm(sim.iccid)} />],
+                ["IMSI", <Secret value={mm(sim.imsi)} />],
+                [
+                  t("PIN attempts left"),
+                  retry("sim-pin")
+                    ? t("{pin} PIN, {puk} PUK", {
+                        pin: retry("sim-pin") || "?",
+                        puk: retry("sim-puk") ?? "?",
+                      })
+                    : "",
+                ],
+                [t("Type"), mm(sim["sim-type"]) || mm(sim["esim-status"])],
+              ].filter(([, value]) => value) as [string, React.ReactNode][]
+            }
           />
         ) : (
-          <Empty>No SIM detected. Insert one to use mobile data.</Empty>
+          <Empty>{t("No SIM detected. Insert one to use mobile data.")}</Empty>
         )}
       </Card>
       <Card
-        title="Modem"
-        subtitle={vendor ? `${vendor} ${mm(generic.model)}` : "Qualcomm MSM8916 integrated modem"}
+        title={t("Modem")}
+        subtitle={
+          vendor
+            ? `${vendor} ${mm(generic.model)}`
+            : t("Qualcomm MSM8916 integrated modem")
+        }
         actions={<Cpu size={18} className="muted" />}
       >
         <KV
-          rows={[
-            ["Firmware", mm(generic.revision)],
-            ["IMEI", <Secret value={mm(gpp.imei)} />],
-            ["Power", mm(generic["power-state"])],
-            ["Bands available", String((generic["supported-bands"] || []).length || "")],
-          ].filter(([, value]) => value) as [string, React.ReactNode][]}
+          rows={
+            [
+              [t("Firmware"), mm(generic.revision)],
+              ["IMEI", <Secret value={mm(gpp.imei)} />],
+              [t("Power"), mm(generic["power-state"])],
+              [
+                t("Bands available"),
+                String((generic["supported-bands"] || []).length || ""),
+              ],
+            ].filter(([, value]) => value) as [string, React.ReactNode][]
+          }
         />
         <div className="inline-actions wrap">
           <button onClick={() => modemAct("modem.enable")}>
             <RadioTower size={14} />
-            Enable
-          </button>
-          <button onClick={() => modemAct("modem.disable", {}, "Disable the modem? Mobile data stops.")}>
-            <SmartphoneNfc size={14} />
-            Disable
+            {t("Enable")}
           </button>
           <button
             onClick={() =>
-              modemAct("modem.reset", {}, "Reset the modem? The mobile connection drops for about a minute.")
+              modemAct(
+                "modem.disable",
+                {},
+                t("Disable the modem? Mobile data stops."),
+              )
+            }
+          >
+            <SmartphoneNfc size={14} />
+            {t("Disable")}
+          </button>
+          <button
+            onClick={() =>
+              modemAct(
+                "modem.reset",
+                {},
+                t(
+                  "Reset the modem? The mobile connection drops for about a minute.",
+                ),
+              )
             }
           >
             <Signal size={14} />
-            Reset
+            {t("Reset")}
           </button>
         </div>
       </Card>

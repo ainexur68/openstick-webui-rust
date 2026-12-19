@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Search } from "lucide-react";
 import { useData } from "../api";
+import { useI18n } from "../i18n";
 import { serviceActive, serviceEnabled } from "../labels";
 import {
   Badge,
@@ -15,6 +16,7 @@ import {
 } from "../components";
 
 export default function Services() {
+  const { t, tc } = useI18n();
   const { data, error, reload } = useData("services", 10000);
   const { act } = useActions();
   const [search, setSearch] = useState(""),
@@ -42,32 +44,37 @@ export default function Services() {
   return (
     <>
       <PageIntro
-        title="Services"
-        description="Start, stop and enable systemd services."
+        title={t("Services")}
+        description={t("Start, stop and enable systemd services.")}
       >
         <Refresh onClick={reload} />
       </PageIntro>
       <ErrorBox error={error} />
-      <Card title="System services" subtitle={`${units.length} services`}>
+      <Card
+        title={t("System services")}
+        subtitle={t("{count} services", { count: units.length })}
+      >
         <div className="filter-bar">
           <div className="search-input">
             <Search size={16} />
             <input
-              aria-label="Search services"
-              placeholder="Search services…"
+              aria-label={t("Search services")}
+              placeholder={t("Search services…")}
               value={search}
               onChange={(event) => setSearch(event.target.value)}
             />
           </div>
           <select
-            aria-label="Filter service state"
+            aria-label={t("Filter service state")}
             value={filter}
             onChange={(event) => setFilter(event.target.value)}
           >
-            <option value="all">All states</option>
-            <option value="active">Active</option>
-            <option value="failed">Failed</option>
-            <option value="inactive">Inactive</option>
+            <option value="all">{t("All states")}</option>
+            <option value="active">{tc("Active_filter", "Active")}</option>
+            <option value="failed">{tc("Failed_filter", "Failed")}</option>
+            <option value="inactive">
+              {tc("Inactive_filter", "Inactive")}
+            </option>
           </select>
         </div>
         {!data ? (
@@ -77,10 +84,10 @@ export default function Services() {
             <table>
               <thead>
                 <tr>
-                  <th>Service</th>
-                  <th>State</th>
-                  <th>Startup</th>
-                  <th>Control</th>
+                  <th>{t("Service")}</th>
+                  <th>{t("State")}</th>
+                  <th>{t("Startup")}</th>
+                  <th>{t("Control")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -107,21 +114,26 @@ export default function Services() {
                     <td>
                       <div className="inline-actions">
                         <button onClick={() => setLogUnit(unit.name)}>
-                          Logs
+                          {tc("Logs_btn", "Logs")}
                         </button>
                         <select
-                          aria-label={`Action for ${unit.name}`}
+                          aria-label={t("Action for {unit}", {
+                            unit: unit.name,
+                          })}
                           value=""
                           onChange={(event) => {
                             if (event.target.value)
                               act(
                                 "service",
                                 { unit: unit.name, verb: event.target.value },
-                                `${event.target.value} ${unit.name}? Changes to networking, SSH, DNS or the web interface can interrupt connectivity.`,
+                                t(
+                                  "{verb} {unit}? Changes to networking, SSH, DNS or the web interface can interrupt connectivity.",
+                                  { verb: event.target.value, unit: unit.name },
+                                ),
                               );
                           }}
                         >
-                          <option value="">Manage…</option>
+                          <option value="">{t("Manage…")}</option>
                           {[
                             "start",
                             "stop",
@@ -133,7 +145,7 @@ export default function Services() {
                             "reset-failed",
                           ].map((verb) => (
                             <option key={verb} value={verb}>
-                              {verb}
+                              {t(verb)}
                             </option>
                           ))}
                         </select>
@@ -149,7 +161,7 @@ export default function Services() {
       {logUnit && (
         <Modal
           wide
-          title={`${logUnit} · journal`}
+          title={t("{unit} · journal", { unit: logUnit })}
           onClose={() => setLogUnit("")}
         >
           <ErrorBox error={logs.error} />

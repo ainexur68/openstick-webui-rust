@@ -1099,7 +1099,8 @@ button.hop:hover,
   }
 }
 
-.theme-switch {
+.theme-switch,
+.lang-switch {
   display: inline-flex;
   padding: 4px;
   gap: 4px;
@@ -1107,7 +1108,8 @@ button.hop:hover,
   border-radius: var(--r-card);
   background: var(--surface);
 }
-.theme-switch button {
+.theme-switch button,
+.lang-switch button {
   min-height: 0;
   padding: 4px 8px;
   border: 0;
@@ -1115,11 +1117,18 @@ button.hop:hover,
   background: none;
   color: var(--text-muted);
 }
-.theme-switch button:hover {
+.lang-switch button {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 14px;
+}
+.theme-switch button:hover,
+.lang-switch button:hover {
   background: var(--surface-2);
   color: var(--text);
 }
-.theme-switch button.active {
+.theme-switch button.active,
+.lang-switch button.active {
   background: var(--accent-soft);
   color: var(--accent);
 }
@@ -1623,9 +1632,16 @@ button.hop:hover,
   border-radius: var(--r-card);
   background: var(--surface);
 }
+.login-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 48px;
+}
 .login-card .brand {
   padding: 0;
-  margin-bottom: 48px;
+  margin-bottom: 0;
 }
 .login-card .eyebrow {
   font-size: 12px;
@@ -1864,11 +1880,31 @@ button.hop:hover,
   .login-card {
     padding: 32px 24px;
   }
+  .topbar {
+    padding: 0 14px;
+    gap: 8px;
+  }
   .topbar-actions {
-    gap: 12px;
+    gap: 8px;
+    flex-shrink: 0;
   }
   .breadcrumb {
-    gap: 12px;
+    gap: 8px;
+    min-width: 0;
+  }
+  .breadcrumb strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .theme-switch,
+  .lang-switch {
+    padding: 3px;
+    gap: 2px;
+  }
+  .theme-switch button,
+  .lang-switch button {
+    padding: 4px 6px;
   }
   .profile-row {
     flex-wrap: wrap;
@@ -1967,10 +2003,18 @@ td strong .led {
   border-radius: 1px;
   background: var(--surface-2);
 }
-.bars i:nth-child(1) { height: 25%; }
-.bars i:nth-child(2) { height: 50%; }
-.bars i:nth-child(3) { height: 75%; }
-.bars i:nth-child(4) { height: 100%; }
+.bars i:nth-child(1) {
+  height: 25%;
+}
+.bars i:nth-child(2) {
+  height: 50%;
+}
+.bars i:nth-child(3) {
+  height: 75%;
+}
+.bars i:nth-child(4) {
+  height: 100%;
+}
 .bars i.on {
   background: var(--bar);
 }
@@ -2050,7 +2094,9 @@ td strong .led {
   border: 1px solid var(--border);
   border-radius: var(--r-control);
   cursor: pointer;
-  transition: border-color 140ms var(--ease), background-color 140ms var(--ease);
+  transition:
+    border-color 140ms var(--ease),
+    background-color 140ms var(--ease);
 }
 .choice:hover {
   border-color: var(--border-strong);

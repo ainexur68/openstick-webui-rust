@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ShieldCheck } from "lucide-react";
 import { useData } from "../api";
+import { useI18n } from "../i18n";
 import {
   Card,
   Code,
@@ -32,6 +33,7 @@ table inet openstick_webui {
 `;
 
 export default function Firewall() {
+  const { t } = useI18n();
   const { data, error, reload } = useData("firewall");
   const { act, notify } = useActions();
   const [tab, setTab] = useState("Managed rules"),
@@ -46,21 +48,21 @@ export default function Firewall() {
   function appendRule() {
     const port = Number(rule.port);
     if (!Number.isInteger(port) || port < 1 || port > 65535) {
-      notify("Port must be between 1 and 65535", true);
+      notify(t("Port must be between 1 and 65535"), true);
       return;
     }
     if (rule.source && !/^[0-9a-fA-F.:/]+$/.test(rule.source)) {
-      notify("Use an IPv4/IPv6 address or subnet for source", true);
+      notify(t("Use an IPv4/IPv6 address or subnet for source"), true);
       return;
     }
     if (rule.interface && !/^[a-zA-Z0-9_.-]+$/.test(rule.interface)) {
-      notify("Invalid interface", true);
+      notify(t("Invalid interface"), true);
       return;
     }
     const statement = `        ${rule.interface ? `iifname "${rule.interface}" ` : ""}${rule.source ? `${rule.source.includes(":") ? "ip6" : "ip"} saddr ${rule.source} ` : ""}${rule.protocol} dport ${rule.port} ${rule.action}`;
     const current = config ?? (data?.managed || template);
     if (!current.includes("# Add input rules here.")) {
-      notify("Insert the rule manually: " + statement, true);
+      notify(t("Insert the rule manually: {stmt}", { stmt: statement }), true);
       return;
     }
     setConfig(
@@ -69,25 +71,28 @@ export default function Firewall() {
         `${statement.trim()}\n        # Add input rules here.`,
       ),
     );
-    notify("Rule added to editor. Review and apply to activate it.");
+    notify(t("Rule added to editor. Review and apply to activate it."));
   }
   return (
     <>
       <PageIntro
-        title="Firewall"
-        description="Edit the OpenStick nftables rules."
+        title={t("Firewall")}
+        description={t("Edit the OpenStick nftables rules.")}
       >
         <ShieldCheck size={20} />
         <Refresh onClick={reload} />
       </PageIntro>
       <ErrorBox error={error} />
       <Notice danger>
-        Do not block SSH (22) or the web interface (80 and 443) on your
-        management interface.
+        {t(
+          "Do not block SSH (22) or the web interface (80 and 443) on your management interface.",
+        )}
         <ul className="help-list">
-          <li>Changes apply immediately and there is no automatic rollback.</li>
-          <li>Keep an SSH session open while you edit.</li>
-          <li>Existing connections may stay allowed.</li>
+          <li>
+            {t("Changes apply immediately and there is no automatic rollback.")}
+          </li>
+          <li>{t("Keep an SSH session open while you edit.")}</li>
+          <li>{t("Existing connections may stay allowed.")}</li>
         </ul>
       </Notice>
       <Tabs
@@ -97,8 +102,8 @@ export default function Firewall() {
       />
       {tab === "Complete ruleset" ? (
         <Card
-          title="Complete kernel ruleset"
-          subtitle="Includes NetworkManager NAT and forwarding"
+          title={t("Complete kernel ruleset")}
+          subtitle={t("Includes NetworkManager NAT and forwarding")}
         >
           <ErrorBox error={data?.error} />
           <Code>{data?.ruleset}</Code>
@@ -107,16 +112,16 @@ export default function Firewall() {
         <div className="grid one-two">
           <div className="stack">
             <Card
-              title="Rule builder"
-              subtitle="Adds to the editor, does not apply"
+              title={t("Rule builder")}
+              subtitle={t("Adds to the editor, does not apply")}
             >
-              <Form submit="Add to editor" onSubmit={appendRule}>
+              <Form submit={t("Add to editor")} onSubmit={appendRule}>
                 <Select
-                  label="Action"
+                  label={t("Action")}
                   options={[
-                    ["drop", "Block silently (drop)"],
-                    ["reject", "Block and tell the sender (reject)"],
-                    ["accept", "Allow (accept)"],
+                    ["drop", t("Block silently (drop)")],
+                    ["reject", t("Block and tell the sender (reject)")],
+                    ["accept", t("Allow (accept)")],
                   ]}
                   value={rule.action}
                   onChange={(event) =>
@@ -124,7 +129,7 @@ export default function Firewall() {
                   }
                 />
                 <Select
-                  label="Protocol"
+                  label={t("Protocol")}
                   options={[
                     ["tcp", "TCP"],
                     ["udp", "UDP"],
@@ -135,7 +140,7 @@ export default function Firewall() {
                   }
                 />
                 <Input
-                  label="Destination port"
+                  label={t("Destination port")}
                   required
                   type="number"
                   min={1}
@@ -146,14 +151,14 @@ export default function Firewall() {
                   }
                 />
                 <Input
-                  label="Source IP / CIDR (optional)"
+                  label={t("Source IP / CIDR (optional)")}
                   value={rule.source}
                   onChange={(event) =>
                     setRule((old) => ({ ...old, source: event.target.value }))
                   }
                 />
                 <Input
-                  label="Input interface (optional)"
+                  label={t("Input interface (optional)")}
                   placeholder="wlan0"
                   value={rule.interface}
                   onChange={(event) =>
@@ -165,18 +170,18 @@ export default function Firewall() {
                 />
               </Form>
             </Card>
-            <Card title="Recovery">
+            <Card title={t("Recovery")}>
               <div className="stack">
                 <button
                   onClick={() =>
                     act(
                       "firewall.rollback",
                       {},
-                      "Restore and apply the last saved firewall backup?",
+                      t("Restore and apply the last saved firewall backup?"),
                     )
                   }
                 >
-                  Restore previous rules
+                  {t("Restore previous rules")}
                 </button>
                 <button
                   className="danger-text"
@@ -184,30 +189,34 @@ export default function Firewall() {
                     act(
                       "firewall.reset",
                       {},
-                      "Reset the OpenStick table to accept by default? Other tables are not changed.",
+                      t(
+                        "Reset the OpenStick table to accept by default? Other tables are not changed.",
+                      ),
                     )
                   }
                 >
-                  Reset managed firewall
+                  {t("Reset managed firewall")}
                 </button>
               </div>
             </Card>
           </div>
           <Card
-            title="Persistent managed rules"
-            subtitle="Table inet openstick_webui, validated first"
+            title={t("Persistent managed rules")}
+            subtitle={t("Table inet openstick_webui, validated first")}
           >
             <Form
-              submit="Validate & apply rules"
+              submit={t("Validate & apply rules")}
               onSubmit={() =>
                 act(
                   "firewall.save",
                   { config: config ?? (data?.managed || template) },
-                  "Apply these rules now and keep them after reboot? Wrong rules can lock you out. The previous copy is kept for manual rollback.",
+                  t(
+                    "Apply these rules now and keep them after reboot? Wrong rules can lock you out. The previous copy is kept for manual rollback.",
+                  ),
                 )
               }
             >
-              <Field label="nftables configuration">
+              <Field label={t("nftables configuration")}>
                 <textarea
                   className="editor"
                   rows={25}
@@ -218,12 +227,18 @@ export default function Firewall() {
               </Field>
             </Form>
             <ul className="help-list muted">
-              <li>For DNAT or masquerading, add nat or forward chains here.</li>
               <li>
-                Global rules live in the web terminal and /etc/nftables.conf.
+                {t("For DNAT or masquerading, add nat or forward chains here.")}
               </li>
               <li>
-                An accept in one table does not override a drop in another.
+                {t(
+                  "Global rules live in the web terminal and /etc/nftables.conf.",
+                )}
+              </li>
+              <li>
+                {t(
+                  "An accept in one table does not override a drop in another.",
+                )}
               </li>
             </ul>
           </Card>
